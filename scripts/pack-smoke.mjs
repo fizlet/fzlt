@@ -1,7 +1,7 @@
 // Pack smoke test: `npm pack` the package, install the tarball into an empty project, then import
 // every subpath from package.json "exports" (Node ESM) and typecheck an import of each (.d.ts) under
 // both NodeNext and Bundler resolution. Proves the files whitelist, the exports map (every build
-// entry, the Board UI stylesheet and tokens), the types and the sideEffects flag ship together.
+// entry), the types and the sideEffects flag ship together.
 // Publishes nothing.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ const fail = (msg) => {
 };
 
 // The package.json fields, checked before packing: JS subpaths name their types first, next to the
-// .js; the data files a page links are exported; only stylesheets have side effects on import; no
+// .js; nothing has side effects on import (the package ships no stylesheet since 0.31.0); no
 // runtime dependencies.
 const target = (v) => (typeof v === "string" ? { default: v } : v);
 for (const [k, v] of Object.entries(pkg.exports)) {
@@ -24,8 +24,8 @@ for (const [k, v] of Object.entries(pkg.exports)) {
   if (!t.default.endsWith(".js")) continue;
   if (Object.keys(t)[0] !== "types" || t.types !== t.default.replace(/\.js$/, ".d.ts")) fail(`package.json exports["${k}"]: "types" first, next to its .js (${JSON.stringify(t)})`);
 }
-for (const k of ["./ui/board-ui.css", "./ui/tokens.json", "./package.json"]) if (!pkg.exports[k]) fail(`package.json exports: ${k} is missing`);
-if (JSON.stringify(pkg.sideEffects) !== JSON.stringify(["*.css"])) fail(`package.json sideEffects: expected ["*.css"], got ${JSON.stringify(pkg.sideEffects)}`);
+for (const k of ["./package.json"]) if (!pkg.exports[k]) fail(`package.json exports: ${k} is missing`);
+if (pkg.sideEffects !== false) fail(`package.json sideEffects: expected false, got ${JSON.stringify(pkg.sideEffects)}`);
 if (Object.keys(pkg.dependencies ?? {}).length || Object.keys(pkg.peerDependencies ?? {}).length) fail("Fizlet ships no runtime dependencies");
 
 const dir = mkdtempSync(join(tmpdir(), "fizlet-pack-"));
@@ -71,17 +71,15 @@ console.log(out.join("\\n"));`;
   writeFileSync(join(dir, "probe.mjs"), probe);
   console.log(run("node", ["probe.mjs"], dir).trim());
 
-  // sideEffects ["*.css"] lets a bundler drop an unused JS import whole. Prove that is safe: bundled
-  // with annotations ignored, what is left of a bare import must not touch the page (only local
-  // constants a minifier can't prove pure). And the stylesheet import must stay.
+  // sideEffects false lets a bundler drop an unused import whole. Prove that is safe: bundled with
+  // annotations ignored, what is left of a bare import must not touch the page (only local constants
+  // a minifier can't prove pure).
   const HOST = /\b(document|window|globalThis|self|navigator|location|localStorage|sessionStorage|customElements|addEventListener|requestAnimationFrame|setTimeout|setInterval|queueMicrotask|fetch|console|matchMedia|CSS)\b/;
   const bundle = (contents, more = {}) => build({ stdin: { contents, resolveDir: dir }, bundle: true, write: false, format: "esm", logLevel: "silent", ...more });
   for (const s of js) {
     const left = (await bundle(`import "${s}";`, { minify: true, ignoreAnnotations: true })).outputFiles[0].text;
     if (HOST.test(left)) fail(`${s}: importing it runs code that touches the page, so sideEffects must list it:\n${left.slice(0, 400)}`);
   }
-  const kept = await bundle(`import "@fzlt/core/ui/board-ui.css";`, { outdir: join(dir, "out") });
-  if (!kept.outputFiles.some((f) => f.path.endsWith(".css") && f.text.includes(".bui-"))) fail("a bundler dropped @fzlt/core/ui/board-ui.css: sideEffects must keep *.css");
 
   // Types: each JS subpath resolves to its .d.ts under the consumer's own settings, with Node
   // (NodeNext) and bundler (Bundler) resolution.

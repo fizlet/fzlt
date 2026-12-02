@@ -13,7 +13,7 @@ export const BUDGETS = [
   // overlay's inline style are strings that barely compress; goal was +400). Inside the budget.
   ["@fzlt/core/debug", "src/debug.ts", 1536],
   // The player-facing performance overlay (off by default). Logic ~1.5 KB gz; its look is inline
-  // on the kit tokens (~0.45 KB) so it works on pages without board-ui.css. 2,042 B in train 0.21.0
+  // on the page's tokens with fallbacks (~0.45 KB), so it works on a page with no stylesheet. 2,042 B in train 0.21.0
   // (a canvas or svg host, a static host made relative); 2,064 B with #136's card base in the page's
   // shadow direction (--shadow-x/-y, --shadow-color: +22 B); budget raised from 2,048 by that need.
   // 2,016 B in 0.21.0 with its slots as literals and FrameRing's cap a plain field (−26 B, size/treeshake, no behaviour change).
@@ -48,21 +48,11 @@ export const BUDGETS = [
   ["@fzlt/core/camera", "src/camera.ts", 1536],
   ["@fzlt/core/sprite", "src/sprite.ts", 1536],
   ["@fzlt/core/sound", "src/sound.ts", 1536],
+  // 2,040 B gz in 0.30.0 with the kit's palette map; 1,797 B (−243 B) in 0.31.0, where `palette` sets
+  // any `--name` custom property (hex only) on the host.
   ["@fzlt/core/embed", "src/embed.ts", 2560],
   ["@fzlt/core/slot", "src/slot.ts", 2048],
-  // 1,834 B gz before resume (0.21.2); 2,207 B with it: AWAY/RESUME and the resend, join's reconnect
-  // with the seat's token, LOBBY and the host's START (+373 B; fizlet#210, pending owner review).
-  // 2,186 B (−11 B) when send() writes the frame and value with one DataView (same little-endian bytes).
-  ["@fzlt/core/presence", "src/presence.ts", 2208],
-  ["@fzlt/core/presence/check", "src/presence-check.ts", 5120],
-  // Rollback on presence's wire (guessed inputs, a snapshot ring, resim, hashes on final frames, delay
-  // and lead balancing), lifted from the copy three games carried: 2,176 B gz when added (goal 2,560;
-  // hash32 and the wire kinds come from presence, the rest of presence tree-shakes away). 2,181 B with the
-  // correction meters on a host clock (`clock`, +5 B: the step reads no wall time; brick audit).
-  ["@fzlt/core/presence/rollback", "src/rollback.ts", 2304],
   ["@fzlt/core/hud", "src/hud.ts", 1536],
-
-  ["@fzlt/core/match", "src/match.ts", 2816],
   // 1,318 B gz with per-drop age, landing spot and drop:land (0.10.1).
   ["@fzlt/core/rules", "src/rules.ts", 1536],
   // seek, flee, arrive, wander, patrol on typed arrays: 950 B gz when added. 958 B with arriveGoal (+8 B,
@@ -74,8 +64,12 @@ export const BUDGETS = [
   // Trig with the same bits on every engine (fdlibm's sin, cos, atan, atan2; steer's hypot moved here):
   // 1,746 B gz when added (goal was 1,536: ~0.4 KB of it is fdlibm's 41 constants, which gzip cannot
   // shrink); sin and cos alone 926 B, atan2 alone 949 B, hypot alone 143 B (they tree-shake).
-  ["@fzlt/core/math", "src/math.ts", 1792],
-  // flag + tour + the kit card (its look inline on the tokens): 1,192 B gz when added; flag and tour alone tree-shake to less.
+  // 1,811 B (+65 B) with `hash32` (FNV-1a over a state's bytes, moved here in 0.31.0 so it stays
+  // public; it tree-shakes); budget raised from 1,792 by that need.
+  ["@fzlt/core/math", "src/math.ts", 1824],
+  // flag + tour + the card (its look inline): 1,192 B gz when added; flag and tour alone tree-shake to less.
+  // 1,231 B (+11 B) in 0.31.0 when the card's look moved onto its own custom properties with neutral
+  // fallbacks (no kit tokens or classes).
   ["@fzlt/core/coach", "src/coach.ts", 1536],
   // Keyframe tracks, easings (tables), stagger, labels, repeat/yoyo, controls, events, revert:
   // 2,050 B gz when added (target was 1,536; ~110 B of it is the kernel's `need`, shared on a page).
@@ -130,9 +124,6 @@ export const BUDGETS = [
   // Animated water for diorama scenes (diorama is a type-only import; steer's exact hypot): 5,264 B gz
   // when added, the wave pool's swell (height, slope, crest, its painting) about 0.4 KB of it.
   ["@fzlt/core/water", "src/water.ts", 5376],
-  // Low-poly props for diorama scenes (diorama is a type-only import): the whole kit of 17, 3,115 B gz
-  // when added; one prop alone tree-shakes to 835 B (pineTree), 947 B (truck): ~0.65 KB of shared helpers.
-  ["@fzlt/core/props", "src/props.ts", 3200],
   // Lasers on a board (diorama is a type-only import; steer's exact hypot): 4,383 B gz when added,
   // with dioramaBeam; beam() alone 2,130 B (it tree-shakes).
   ["@fzlt/core/beam", "src/beam.ts", 4480],
@@ -183,18 +174,6 @@ export const BUDGETS = [
   // Roads, tracks and edge strips at their true width on a heightfield (diorama is a type-only import;
   // the exact hypot from @fzlt/core/math; lifted from Holeshot's ribbons): 2,683 B gz when added.
   ["@fzlt/core/ribbon", "src/ribbon.ts", 2752],
-  // What a game's tracks need on top of ribbon, as separate exports on one small painter (a second
-  // entry point: ribbon is one closure, which esbuild cannot drop parts of, and hooks for runs and the
-  // cut inside it would cost every ribbon user bytes; ribbon stays 2,683 B). 3,778 B gz with all of it
-  // when added. What a page ships by what it imports (the rows below, each a stub in scripts/):
-  // painter (the pieces) 1,986 B; with band 2,843 B (+857: the mitred line, its pieces, the exact
-  // hypot); band and runs 3,112 B (+269); bands 2,960 B (+117 over band); painter and cut 2,625 B (+639).
-  ["@fzlt/core/ribbon-tracks", "src/ribbon-tracks.ts", 3840],
-  ["ribbon-tracks: painter", "scripts/ribbon-tracks-pieces.ts", 2048],
-  ["ribbon-tracks: painter + band", "scripts/ribbon-tracks-band.ts", 2880],
-  ["ribbon-tracks: painter + band + runs", "scripts/ribbon-tracks-runs.ts", 3136],
-  ["ribbon-tracks: painter + bands", "scripts/ribbon-tracks-bands.ts", 3008],
-  ["ribbon-tracks: painter + cut", "scripts/ribbon-tracks-cut.ts", 2688],
   // A model viewer's angle (drag, keys, Home, a showcase spin, an opt-in throw and snap, a slider's ARIA),
   // lifted from the turntables two games built by hand: 1,395 B gz when added (~110 B of it the
   // kernel's `need`, shared on a page; the engine and ledger are type-only imports).
@@ -207,50 +186,6 @@ export const BUDGETS = [
   // timeline's easings it composes when added; its own code is 1,928 B (planned at ≤ 2,048; on a
   // page the bricks are shared). tests/scene.test.mjs holds the own-code target.
   ["@fzlt/core/scene", "src/scene.ts", 8704],
-  // The whole arcade module with every brick it composes (kernel, board-page, input, pad, sound, hud,
-  // ui js) and both HUD presets: 21,634 B gz when the `hud` option came (Unreleased; skirmish is
-  // +4,012 B over the card build, @fzlt/core/hud included). The Board UI kit CSS is the game's (it bakes
-  // in the sections it uses). 21,976 B in 0.19.0 main; 23,999 B with #116 (+2,023 B: the skirmish flow on
-  // @fzlt/core/match, G15 — match's phase machine, overlay, keys and white flag, less the preset's own
-  // countdown / pause / result overlays; budget 24,064). 24,334 B with release train 0.20.0 (+335 B;
-  // budget raised by that delta). Each rise, measured at its merge in the train:
-  // +171 B #96: every run locks the page with @fzlt/core/touch (owner-approved).
-  // +18 B #115: sound's own-key cue check (an event named "constructor" crashed render).
-  // +13 B #117: hud finds its rows and text nodes once (an event frame reads no DOM).
-  // +82 B #118 and −9 B #119: pad, then board-page, take steer's exact `hypot` (K5: `Math.hypot`
-  //   boxes its arguments); the second shares the first's code, so together +73 B, not +135.
-  // +57 B #120: input resolves intents once and gives steps `id()` handles.
-  // +3 B #122: the fps cap counts its slot from the frame's start (kernel).
-  // 24,280 B in 0.21.0; 24,031 B with size/treeshake (−249 B: numbers as literals in the kernel and the
-  // bricks it composes, the kernel's short private names; no behaviour change). Budget lowered by that delta.
-  // +6 B (24,147 → 24,153): input's stick takes a new primary touch when its old finger never ended (a fix).
-  // 24,115 B (−30 B) with collide Grid's shared cell range and ui launch()'s reads first (no behaviour change). Lowered to that + 21 B.
-  ["@fzlt/core/arcade", "src/arcade.ts", 24136],
-  // A card game (`hud` left out): the shell and the `arcade` preset, skirmish tree-shaken away.
-  // 17,622 B gz with the `hud` option (+311 B: the preset contract, header and nav choice); 17,311
-  // in 0.17.0, 17,206 in 0.14.0 (17,081 in 0.13.0, 16,960 in 0.12.1, 16,946 in 0.12.0, 16,731 in
-  // 0.11.0), of which arcade's own code, markup and CSS was 6,694 B in 0.12.0. 17,912 B in 0.19.0;
-  // 17,964 B once drag() positions in the board's containing block (+52 B, a fix: the card jumped
-  // when the board sat under a header or mid-page). 18,038 B with #116 (+72 B: brick audit 2's drag fix
-  // and the flow contract, `HudView.ask` / `HudRun.go`; the card has no flow and behaves byte for byte
-  // as before, tests/arcade-hud.mjs; budget 18,048). 18,351 B with release train 0.20.0 (+313 B;
-  // budget raised by that delta). Each rise, at its merge:
-  // +180 B #96: the touch lock (owner-approved).
-  // +11 B #115: sound's own-key cue check.
-  // +70 B #118 and −6 B #119: pad's and board-page's exact `hypot` (shared code: +64 B together).
-  // +55 B #120: input's intents resolved once, `id()` handles.
-  // +3 B #122: the fps cap counts from the frame's start.
-  // 18,302 B in train 0.21.0 (headroom, no behaviour change): the ledger's private names and shared
-  // style checks, and collide Grid's one-letter private names.
-  // 18,312 B with #136 (+10 B): the card's hard base reads the domain shadow tokens (BOARD-UI.md 4.1).
-  // 18,113 B with size/treeshake in 0.21.0 (−182 B from 18,295; no behaviour change). Budget lowered by that delta.
-  // +44 B in S8: the ledger refuses writes after destroy (P2-03) and advance() checks sec (P2-04).
-  // Train 0.21.3 (size/treeshake + S8 on main with #218): 18,192 B measured (main 18,334 B). #218's
-  // own synth cues (@fzlt/core/sound notes) add +22 B on main, so the budget is size/treeshake's 18,179
-  // plus that need: 18,201.
-  // +7 B (18,200 → 18,207): input's stick takes a new primary touch when its old finger never ended (a fix).
-  // 18,185 B (−14 B) with collide Grid's shared cell range (no behaviour change). Lowered to that + 15 B.
-  ["@fzlt/core/arcade (hud omitted)", "scripts/arcade-card.ts", 18200],
   // 3,401 B gz on 0.4.0's collide; 3,780 B with 0.4.1's hardened Grid (capacities, overflow counts: +379 B).
   // 4,095 B on 0.16 main. It bundles only the kernel's phase constants, but esbuild's renamer counts
   // the whole engine module, so a kernel edit moves it ±2 B (the fps-cap timer: 4,097 B). 4,162 B
@@ -276,16 +211,6 @@ export const BUDGETS = [
   // behaviour change (need's one Number.isFinite test, slot's one idle-callback test, fx's compound
   // counter writes).
   ["page build (kernel+slot+input+fx)", "scripts/page-build.ts", 7104],
-  // 2,900 B gz (−7 B) when launch() does every read before its first write (no forced layout). Lowered from 3,072.
-  ["@fzlt/core/ui (js)", "src/ui/board-ui.ts", 2944],
-  // 4,974 B on 0.20.0. 5,125 B with #136 (+151 B): every hard base, press, hover lift, focus ring,
-  // call ring, sticker slam and hit area reads the domain shadow direction (--shadow-x/-y, through
-  // --bui-sx/-sy) instead of a literal "straight below"; budget raised from 5,120 by that need.
-  // 5,139 B with #148 (+14 B): a hidden @fzlt/core/coach card is not drawn (`[hidden]` beats its
-  // inline grid); budget raised from 5,136 by that need.
-  // 5,141 B with D4 (+2 B): one kit-wide `.bui [hidden]` rule replaces the overlay's and coach's, and
-  // icons in keys and the pad take `pointer-events: none`; inside the budget.
-  ["@fzlt/core/ui (css)", "src/ui/board-ui.css", 5152],
 ];
 
 /** esbuild options for a JS entry: what a consumer's minifier makes of it (also scripts/size-bakeoff.mjs). */

@@ -4,7 +4,7 @@
  * shows, and formats and writes only when that changed. Feeds and banners react to the event ring
  * (`engine.events`), never to polling. Every write goes through `engine.ledger`, so `destroy()`
  * gives the page back. Render phase only: no layout reads, nothing in the step. No visuals of its
- * own: it binds to the game's markup (Board UI or anything else).
+ * own: it binds to the game's own markup.
  */
 import type { Engine, System } from "./kernel/engine";
 

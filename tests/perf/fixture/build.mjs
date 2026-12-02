@@ -1,10 +1,10 @@
 // The perf fixture: fizlet.com's home-page demo ("Blast it. Recall it.") on a page of its own, so
 // `npm run perf` and `npm run test:alloc` measure the package without the website. The figure is
 // the home page's markup (its playFigure()), the script is its demo.ts on src/, and the styles are
-// board-ui.css plus the demo's block of the site's stylesheet. buildFixture(out) writes
+// the demo's block of the site's stylesheet (the package ships no CSS since 0.31.0). buildFixture(out) writes
 // out/index.html (served at /fizlet/, the path the targets in run.mjs and alloc.mjs open).
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,12 +46,11 @@ export async function buildFixture(out = "perf-dist") {
   const dir = out;
   mkdirSync(dir, { recursive: true });
   await build({ entryPoints: [here("./demo.ts")], bundle: true, minify: true, format: "esm", target: "es2022", outfile: join(dir, "demo.js"), logLevel: "silent" });
-  copyFileSync("src/ui/board-ui.css", join(dir, "board-ui.css"));
   writeFileSync(join(dir, "demo.css"), readFileSync(here("./demo.css")));
   writeFileSync(join(dir, "index.html"), `<!doctype html>
 <html class="bui" data-theme="dark" lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fizlet perf fixture</title>
-<link rel="stylesheet" href="board-ui.css"><link rel="stylesheet" href="demo.css"></head>
+<link rel="stylesheet" href="demo.css"></head>
 <body><main class="wrap" style="padding-block:40px">${figure}</main>
 <script type="module" src="demo.js"></script></body>
 </html>

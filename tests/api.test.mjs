@@ -68,5 +68,5 @@ test("declarations: re-exports, multi-name consts, doc comments", () => {
   for (const n of ["createEngine", "Ledger", "Pool", "EventRing", "seeded", "IDLE", "RENDER", "Engine", "System"]) assert.ok(names.includes(n), n);
   assert.deepEqual(declarations("dist/grid.d.ts").find((d) => d.name === "BLOCKED").names, ["BLOCKED", "COVER", "OCCUPIED"]);
   assert.match(declarations("dist/grid.d.ts").find((d) => d.name === "board").doc, /cols × rows/);
-  assert.match(leadComment("src/presence.ts"), /^@fzlt\/core\/presence: lockstep/); // `//` comments too
+  assert.match(leadComment("src/rig.ts"), /^@fzlt\/core\/rig: jointed limbs/); // `//` comments too
 });

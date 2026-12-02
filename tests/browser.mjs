@@ -12,7 +12,7 @@ import { launchOptions } from "./chromium.mjs";
 import { readFileSync } from "node:fs";
 
 const bundle = (await build({
-  stdin: { contents: 'export * from "./src/index.ts"; export { guardLayout } from "./src/debug.ts"; export { controls } from "./src/input.ts"; export { embed } from "./src/embed.ts"; export { sound } from "./src/sound.ts"; export { hud } from "./src/hud.ts"; export { slot, findSlot } from "./src/slot.ts"; export { sprites, spriteURL } from "./src/sprite.ts"; export { sherman } from "./tests/fixtures/sherman.mjs"; export { pad } from "./src/pad.ts"; export { mount, readouts } from "./src/ui/board-ui.ts"; export { match } from "./src/match.ts"; export { launch } from "./src/ui/board-ui.ts"; export { boardPage } from "./src/board-page.ts"; export { perf } from "./src/perf.ts"; export { setting, PERF_KEY } from "./src/ui/board-ui.ts";', resolveDir: process.cwd(), loader: "ts" },
+  stdin: { contents: 'export * from "./src/index.ts"; export { guardLayout } from "./src/debug.ts"; export { controls } from "./src/input.ts"; export { embed } from "./src/embed.ts"; export { sound } from "./src/sound.ts"; export { hud } from "./src/hud.ts"; export { slot, findSlot } from "./src/slot.ts"; export { sprites, spriteURL } from "./src/sprite.ts"; export { sherman } from "./tests/fixtures/sherman.mjs"; export { pad } from "./src/pad.ts"; export { boardPage } from "./src/board-page.ts"; export { perf } from "./src/perf.ts";', resolveDir: process.cwd(), loader: "ts" },
   bundle: true, format: "iife", globalName: "fizlet", write: false, logLevel: "silent",
 })).outputFiles[0].text;
 
@@ -24,7 +24,8 @@ const PAGE = `<!doctype html><meta charset="utf-8"><body>
 <div id="far">far down</div>
 <script>${bundle}</script></body>`;
 
-const CSS = readFileSync("src/ui/board-ui.css", "utf8");
+// A page's CSS for the pad and the touch rules (the package ships none): tests/fixtures/.
+const CSS = readFileSync("tests/fixtures/touch.css", "utf8") + readFileSync("tests/fixtures/pad.css", "utf8");
 /** @fzlt/core/pad on a phone-sized board: names, scheme swaps (no new listeners), fire while steering
  *  with two real fingers, the d-pad, move keys, toggles, keyboard, reduced motion, exact Recall. */
 async function padTest() {
@@ -162,7 +163,7 @@ async function padTest() {
   const kb = await tp.evaluate(() => (e.advance(0), [c.hit("jump"), c.down("jump")]));
   assert.deepEqual(kb, [true, false], "keyboard activation taps");
 
-  // Reduced motion: the kit turns transitions off (the knob snaps back).
+  // Reduced motion: the page's CSS turns transitions off (the knob snaps back).
   const still = await tp.evaluate(() => (p.setScheme("stick"), getComputedStyle(p.el.querySelector(".bui-knob")).transitionDuration));
   assert.equal(still, "0s");
 
@@ -193,7 +194,7 @@ async function containTest() {
   cp.on("pageerror", (e) => errs.push(e.message));
   await cp.setContent(`<!doctype html><meta charset="utf-8"><body style="margin:0"><style>${CSS}</style>
 <div class="bui" id="board" style="position:relative;width:844px;height:390px"><p id="keep" style="margin:0">field <b data-k>0</b></p><ul class="feed"></ul></div>
-<h1 id="h">Glyphs for the board</h1><button id="go" type="button">GO</button><div id="ui"></div><script>${bundle}</script></body>`);
+<h1 id="h">Glyphs for the board</h1><button id="go" type="button">GO</button><script>${bundle}</script></body>`);
   const out = await cp.evaluate(async () => {
     const snap = () => document.documentElement.outerHTML;
     const before = snap();
@@ -201,24 +202,11 @@ async function containTest() {
     const e = fizlet.createEngine({ root: board });
     const c = fizlet.controls(e, { keys: { fire: ["Space"] } });
     const p = fizlet.pad(e, c, { actions: [{ intent: "fire", label: "FIRE" }] });
-    const m = fizlet.match(e, board, { count: 0 });
     let kills = 3;
     const h = fizlet.hud(e, board).num("[data-k]", () => kills).feed(".feed", 2, "kill", (a) => "kill " + a);
     const b = fizlet.boardPage(e);
     b.refresh();
     e.advance(0.1);
-    const ui = fizlet.mount(document.getElementById("ui"), "");
-    // The launch burst lives on <body> while it runs; fire it from a key on the kit's own root.
-    const key = ui.appendChild(document.createElement("button"));
-    key.innerHTML = "GO <b>1</b>";
-    // The burst freezes the key's look once for all seven copies (one style pass, not one per copy).
-    const gcs = window.getComputedStyle;
-    let reads = 0;
-    window.getComputedStyle = (...a) => (reads++, gcs.apply(window, a));
-    fizlet.launch(key, () => {});
-    window.getComputedStyle = gcs;
-    const burst = document.querySelector("body > .bui-burst");
-    const face = (n) => [n.style.color, n.style.font, n.querySelector("b").style.color];
     const contain = (el) => (el ? getComputedStyle(el).contain : "missing");
     // Every box inside a root, with its containment on and then off: nothing may move or resize.
     const boxes = (el) => [el, ...el.querySelectorAll("*")].map((n) => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].join(); }).join("|");
@@ -232,41 +220,31 @@ async function containTest() {
     };
     const res = {
       contain: {
-        mount: contain(ui), pad: contain(p.el), overlay: contain(m.el), burst: contain(burst),
+        pad: contain(p.el),
         // Host boxes stay the host's: the board root, hud markup, board-page text, the page itself.
         board: contain(board), hud: contain(board.querySelector("[data-k]")), feed: contain(board.querySelector(".feed")),
         text: contain(document.getElementById("h")), body: contain(document.body), html: contain(document.documentElement),
       },
-      still: { pad: same(p.el), overlay: !m.el.hidden && same(m.el), burst: same(burst) },
+      still: { pad: same(p.el) },
       shown: board.querySelector("[data-k]").textContent,
-      launch: { reads, copies: burst.querySelectorAll(":scope > button").length, same: [...burst.querySelectorAll(":scope > button")].every((c) => face(c).join() === face(burst.firstChild).join() && face(c)[0] !== "") },
     };
-    // Recall: the engine gives back the board, the burst ends, the kit mount is the host's to remove.
-    // Wait on the burst itself, frame by frame (capped at 600 frames), not on wall time.
-    for (let f = 0; f < 600 && document.querySelector(".bui-burst"); f++) await new Promise(requestAnimationFrame);
     e.destroy();
-    document.getElementById("ui").shadowRoot.replaceChildren();
-    res.burstGone = !document.querySelector(".bui-burst");
-    // A shadow root can't be detached; compare the light DOM, which is all the page serialises.
     res.back = snap() === before;
     return res;
   });
   assert.deepEqual(out.contain, {
-    mount: "style", pad: "layout style", overlay: "layout style", burst: "layout style",
+    pad: "layout style",
     board: "none", hud: "none", feed: "none", text: "none", body: "none", html: "none",
   }, "every root Fizlet owns is contained; host boxes are not");
-  assert.deepEqual(out.still, { pad: true, overlay: true, burst: true }, "containment moves and resizes nothing");
+  assert.deepEqual(out.still, { pad: true }, "containment moves and resizes nothing");
   assert.equal(out.shown, "3", "the hud still writes into the host's markup");
-  assert.equal(out.burstGone, true, "the launch burst removes itself");
-  // Key + its <b>: 2 reads for the look, 1 for the key's own style, 1 for the kit root's tones.
-  assert.deepEqual(out.launch, { reads: 4, copies: 7, same: true }, "launch reads the key's look once; all seven copies wear it");
   assert.equal(out.back, true, "Recall restores the page exactly with containment on");
   assert.deepEqual(errs, []);
   await ctx.close();
 }
 
-/** @fzlt/core/perf on a real board: off by default, the kit's Settings switch (persisted, storage
- *  failures ignored) and the key toggle it in step, the chart moves with real frames, it settles
+/** @fzlt/core/perf on a real board: off by default, a page's Settings switch (a stand-in below)
+ *  and the key toggle it in step, the chart moves with real frames, it settles
  *  with the engine (no frames, no dropped-frame burst on wake), no layout reads in a step, and
  *  Recall gives the board back byte for byte. */
 async function perfTest() {
@@ -278,7 +256,18 @@ async function perfTest() {
   // A host with a global border-box reset (Battlefield): the card keeps its size.
   const html = `<!doctype html><meta charset="utf-8"><body style="margin:0"><style>${CSS}</style><style>*,*::before,*::after{box-sizing:border-box}</style>
 <div class="bui" id="board" style="position:relative;width:844px;height:390px;background:#07060f"><p id="keep" style="margin:0">field</p></div>
-<div class="bui" id="settings"><button id="perf-set" type="button" class="bui-key">Performance overlay</button></div><script>${bundle}</script></body>`;
+<div id="settings"><button id="perf-set" type="button">Performance overlay</button></div><script>${bundle}</script>
+<script>
+// A page's own Settings switch (stored in localStorage, aria-pressed): what perf's \`change\` feeds.
+window.setting = (button, key, change, signal) => {
+  let on = localStorage.getItem(key) === "1";
+  const paint = () => button.setAttribute("aria-pressed", String(on));
+  const s = { get on() { return on; }, set(v) { on = v; paint(); localStorage.setItem(key, v ? "1" : "0"); } };
+  button.addEventListener("click", () => (s.set(!on), change(on)), { signal });
+  paint();
+  return s;
+};
+</script></body>`;
   await pp.route("http://fizlet.test/", (r) => r.fulfill({ body: html, contentType: "text/html" }));
   await pp.goto("http://fizlet.test/");
   const wait = (ms) => pp.evaluate((ms) => new Promise((r) => setTimeout(r, ms)), ms);
@@ -292,15 +281,15 @@ async function perfTest() {
     let s;
     const p = (window.p = fizlet.perf(e, { change: (on) => s?.set(on) }));
     const btn = document.getElementById("perf-set");
-    s = window.s = fizlet.setting(btn, fizlet.PERF_KEY, (on) => p.show(on), e.signal);
-    const off = { on: p.on, hidden: p.el.hidden, aria: p.el.getAttribute("aria-hidden"), pressed: btn.getAttribute("aria-pressed"), stored: localStorage.getItem(fizlet.PERF_KEY) };
+    s = window.s = setting(btn, "fizlet:perf", (on) => p.show(on), e.signal);
+    const off = { on: p.on, hidden: p.el.hidden, aria: p.el.getAttribute("aria-hidden"), pressed: btn.getAttribute("aria-pressed"), stored: localStorage.getItem("fizlet:perf") };
     btn.click();
     const cs = getComputedStyle(p.el);
     return {
       off,
-      on: { on: p.on, hidden: p.el.hidden, aria: p.el.hasAttribute("aria-hidden"), pressed: btn.getAttribute("aria-pressed"), stored: localStorage.getItem(fizlet.PERF_KEY) },
+      on: { on: p.on, hidden: p.el.hidden, aria: p.el.hasAttribute("aria-hidden"), pressed: btn.getAttribute("aria-pressed"), stored: localStorage.getItem("fizlet:perf") },
       contain: cs.contain, events: cs.pointerEvents, parent: p.el.parentElement.id, ignore: p.el.hasAttribute("data-fizlet-ignore"),
-      // Board UI tokens: the card is the kit's surface on the rim.
+      // No page tokens: the card falls back to its own dark defaults.
       look: [cs.backgroundColor, cs.borderTopColor, cs.position, cs.top, cs.right].join(),
       size: [p.el.offsetWidth, p.el.scrollWidth <= p.el.clientWidth, [...p.el.children].every((c) => c.getBoundingClientRect().right <= p.el.getBoundingClientRect().right - 2)],
     };
@@ -331,7 +320,7 @@ async function perfTest() {
 
   // The key flips it, and the Settings switch follows (and stores it).
   await pp.keyboard.press("F9");
-  const keyed = await pp.evaluate(() => [p.on, p.el.hidden, p.el.getAttribute("aria-hidden"), s.on, document.getElementById("perf-set").getAttribute("aria-pressed"), localStorage.getItem(fizlet.PERF_KEY)]);
+  const keyed = await pp.evaluate(() => [p.on, p.el.hidden, p.el.getAttribute("aria-hidden"), s.on, document.getElementById("perf-set").getAttribute("aria-pressed"), localStorage.getItem("fizlet:perf")]);
   assert.deepEqual(keyed, [false, true, "true", false, "false", "0"], "F9 hides it; the switch and storage follow");
   await pp.keyboard.press("F9");
   assert.equal(await pp.evaluate(() => p.on && s.on), true);
@@ -351,20 +340,6 @@ async function perfTest() {
   assert.ok(woke.frames > still.frames, "frames again after wake");
   assert.ok(woke.dropped - rest.dropped < 3, `a 1 s sleep is not dropped frames (${rest.dropped} → ${woke.dropped})`);
   assert.equal(rest.violations, 0, "no layout reads in a step");
-
-  // Storage that throws: the switch still works (it just forgets); a stored "1" switches it on.
-  const blocked = await pp.evaluate(() => {
-    const saved = Object.getOwnPropertyDescriptor(window, "localStorage");
-    Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new Error("blocked"); } });
-    const k = document.createElement("button"), seen = [];
-    const t = fizlet.setting(k, "x", (on) => seen.push(on), e.signal);
-    k.click();
-    Object.defineProperty(window, "localStorage", saved);
-    localStorage.setItem("y", "1");
-    const back = fizlet.setting(document.createElement("button"), "y", () => {}, e.signal);
-    return { seen, on: t.on, pressed: k.getAttribute("aria-pressed"), restored: back.on };
-  });
-  assert.deepEqual(blocked, { seen: [false, true], on: true, pressed: "true", restored: true });
 
   // Recall: the board comes back byte for byte; the key and the system go with the engine.
   const recall = await pp.evaluate(async () => {
@@ -930,9 +905,9 @@ try {
     let mounted = 0, destroyed = 0, cmd = "";
     const game = fizlet.embed(() => (host) => {
       mounted++;
-      cmd = host.style.getPropertyValue("--k-cmd") + "|" + host.style.getPropertyValue("--k-sys");
+      cmd = host.style.getPropertyValue("--cmd") + "|" + host.style.getPropertyValue("--sys");
       return { destroy: () => destroyed++ };
-    }, { name: "blitz", palette: { cmd: "#8573ee", sys: "red; background: url(x)" }, easterEgg: { sequence: ["KeyB", "Enter"].map((k) => (k === "KeyB" ? "b" : k)), gesture: false, scope: { sequence: "all" } } });
+    }, { name: "blitz", palette: { "--cmd": "#8573ee", "--sys": "red; background: url(x)" }, easterEgg: { sequence: ["KeyB", "Enter"].map((k) => (k === "KeyB" ? "b" : k)), gesture: false, scope: { sequence: "all" } } });
     const press = (key) => window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
     const dormant = mounted;
     press("b");
@@ -1246,211 +1221,6 @@ ${fig("home#hero", "Sparks over the logo")}${box("home#box", "Sparks in a box")}
   assert.deepEqual(errors, []);
   console.log("Browser: ledger restores exactly, host edits win, one rAF for many engines, auto-pause (hidden, editable, offscreen), destroy, layout guard, input, embed, pad passed.");
   {
-  where = "ui-mount";
-  const ui = await page.evaluate(() => {
-    // Two games composed independently on one page, each with its own kit CSS.
-    const a = document.createElement("div"), b = document.createElement("div"), c = document.createElement("div");
-    document.body.append(a, b, c);
-    const ra = fizlet.mount(a, ".bui { --probe: one; }"), rb = fizlet.mount(b, ".bui { --probe: two; }"), rc = fizlet.mount(c, ".bui { --probe: one; }");
-    const probe = (r) => getComputedStyle(r).getPropertyValue("--probe").trim();
-    const out = {
-      a: probe(ra), b: probe(rb), c: probe(rc),
-      shared: a.shadowRoot.adoptedStyleSheets[0] === c.shadowRoot.adoptedStyleSheets[0],
-      own: a.shadowRoot.adoptedStyleSheets[0] !== b.shadowRoot.adoptedStyleSheets[0],
-      sheets: [a, b, c].map((h) => h.shadowRoot.adoptedStyleSheets.length).join(),
-      leak: [...document.styleSheets].length + document.adoptedStyleSheets.length,
-    };
-    a.remove(), b.remove(), c.remove();
-    return out;
-  });
-  assert.deepEqual(ui, { a: "one", b: "two", c: "one", shared: true, own: true, sheets: "1,1,1", leak: 0 }, "each CSS text gets its own shared sheet; nothing reaches the page");
-
-  assert.deepEqual(errors, []);
-  where = "ui-readouts";
-  const kitCss = readFileSync("src/ui/board-ui.css", "utf8");
-  const ro = await page.evaluate((css) => {
-    const h = document.createElement("div");
-    document.body.append(h);
-    const root = fizlet.mount(h, css);
-    const { group, values } = fizlet.readouts(root, [["Score", "team"], ["Hostile", "enemy"], ["Time"]], true);
-    values[0].textContent = "12";
-    const probe = (v) => { const i = root.appendChild(document.createElement("i")); i.style.color = `var(${v})`; const c = getComputedStyle(i).color; i.remove(); return c; };
-    const cs = (e) => getComputedStyle(e);
-    const out = {
-      n: values.length, cls: group.className, text: group.children[0].textContent,
-      label: cs(group.children[0]).fontSize, value: cs(values[0]).fontSize, upper: cs(group.children[0]).textTransform,
-      team: cs(values[0]).color === probe("--team-ink"), enemy: cs(values[1]).color === probe("--team-b"), plain: cs(values[2]).color === probe("--ink"),
-      flat: cs(group).boxShadow, nums: cs(values[0]).fontVariantNumeric,
-    };
-    h.remove();
-    return out;
-  }, kitCss);
-  assert.deepEqual(ro, { n: 3, cls: "bui-readouts bui-on-map", text: "Score12", label: "8px", value: "20px", upper: "uppercase", team: true, enemy: true, plain: true, flat: "none", nums: "tabular-nums" }, "readouts: Battlefield's metrics, toned by the palette, flat");
-
-  console.log("Browser: ledger restores exactly, host edits win, one rAF for many engines, auto-pause (hidden, editable, offscreen), destroy, layout guard, input, embed, ui mount, readouts passed.");
-  }
-  where = "match";
-  await page.addStyleTag({ content: readFileSync("src/ui/board-ui.css", "utf8") });
-  const mt = await page.evaluate(async () => {
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const until = async (ok, ms = 3000) => {
-      for (const t0 = performance.now(); !ok() && performance.now() - t0 < ms; ) await wait(20);
-      return ok();
-    };
-    const key = (code, target = window) => target.dispatchEvent(new KeyboardEvent("keydown", { code, key: code, bubbles: true, cancelable: true }));
-    const board = document.createElement("div");
-    board.className = "bui";
-    board.setAttribute("style", "position: relative; width: 640px; height: 400px");
-    board.innerHTML = '<canvas width="640" height="400"></canvas><button type="button" id="game-key">FIRE</button>';
-    document.body.prepend(board);
-    const snap = () => document.body.outerHTML;
-    const before = snap();
-    const e = fizlet.createEngine({ root: board });
-    const events = [], ends = [];
-    e.add({ render: (x) => { for (let i = 0; i < x.events.size; i++) x.events.at(i).type.startsWith("match:") && events.push(x.events.at(i).type); } });
-    const m = fizlet.match(e, board, { count: 1, seconds: 60, launch: fizlet.launch, end: (r) => void ends.push(r.why) });
-    e.start();
-    const ov = m.el, gameKey = document.getElementById("game-key");
-    const shown = () => [...ov.querySelectorAll("[data-k]")].filter((k) => getComputedStyle(k).display !== "none").map((k) => k.textContent);
-    const view = () => ({ phase: m.phase, open: !ov.hidden && getComputedStyle(ov).display !== "none", words: ov.querySelector(".bui-sticker").textContent, keys: shown(), focus: document.activeElement === ov ? "dialog" : document.activeElement?.textContent ?? "", inert: gameKey.inert });
-    const out = {};
-    out.intro = view();
-    ov.querySelector("[data-k=start]").click();
-    out.count = view();
-    out.played = await until(() => m.phase === "play");
-    out.play = view();
-    gameKey.focus();
-    key("Escape");
-    out.paused = { ...view(), running: e.running };
-    key("KeyP");
-    out.resumed = { ...view(), running: e.running };
-    // Keys typed into the page's own field never pause.
-    key("KeyP", document.getElementById("field"));
-    out.typed = m.phase;
-    // A hidden tab during play shows the pause overlay; coming back keeps it up until the player chooses.
-    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
-    document.dispatchEvent(new Event("visibilitychange"));
-    out.hidden = m.phase;
-    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
-    document.dispatchEvent(new Event("visibilitychange"));
-    out.back = { phase: m.phase, open: !ov.hidden };
-    // Surrender: the white flag, then the launch burst on <body>, then the result.
-    const flag = ov.querySelector("[data-k=surrender]");
-    flag.click();
-    out.go = flag.classList.contains("go");
-    key("Escape");
-    out.noResume = m.phase;
-    out.burst = await until(() => document.querySelector(".bui-burst"));
-    out.ended = await until(() => m.phase === "end");
-    out.end = view();
-    // Rematch → count → play; reduced motion: the surrender ends at once (no wave wait, no burst).
-    ov.querySelector("[data-k=again]").click();
-    await until(() => m.phase === "play");
-    window.mt = { m, e, ov, out, events, ends, before, snap, board, key, wait };
-    return out;
-  });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  Object.assign(mt, await page.evaluate(async () => {
-    const { m, e, ov, out, events, ends, before, snap, board, key, wait } = window.mt;
-    delete window.mt;
-    key("Escape");
-    ov.querySelector("[data-k=surrender]").click();
-    await wait(30);
-    out.reducedEnd = m.phase;
-    out.ends = ends;
-    ov.querySelector("[data-k=next]").click();
-    out.back2intro = m.phase;
-    e.advance(0);
-    out.events = events;
-    await wait(900); // let the first burst finish
-    e.destroy();
-    out.same = snap() === before;
-    board.remove();
-    return out;
-  }));
-  await page.emulateMedia({ reducedMotion: null });
-  assert.deepEqual(mt.intro, { phase: "intro", open: true, words: "PLAYER 1READY?", keys: ["PRESS START"], focus: "PRESS START", inert: true }, "intro: sticker, one key, focus on it, the board behind is inert");
-  assert.deepEqual(mt.count, { phase: "count", open: true, words: "GET READY1", keys: [], focus: "dialog", inert: true });
-  assert.ok(mt.played, "the countdown ends in play");
-  assert.deepEqual({ ...mt.play, focus: undefined }, { phase: "play", open: false, words: "GET READY1", keys: [], focus: undefined, inert: false });
-  assert.deepEqual(mt.paused, { phase: "paused", open: true, words: "BATTLE PAUSEDGIVE UP?", keys: ["KEEP FIGHTING", "SURRENDER"], focus: "KEEP FIGHTING", inert: true, running: false }, "Escape pauses: the surrender question, focus on KEEP FIGHTING, engine stopped");
-  assert.deepEqual(mt.resumed, { phase: "play", open: false, words: "BATTLE PAUSEDGIVE UP?", keys: [], focus: "FIRE", inert: false, running: true }, "P resumes and focus goes back");
-  assert.equal(mt.typed, "play");
-  assert.equal(mt.hidden, "paused", "a hidden tab pauses with the overlay");
-  assert.deepEqual(mt.back, { phase: "paused", open: true });
-  assert.equal(mt.go, true, "the white flag waves");
-  assert.equal(mt.noResume, "paused", "no resume once the flag is up");
-  assert.ok(mt.burst, "the launch burst lives on <body>");
-  assert.ok(mt.ended);
-  assert.deepEqual(mt.end, { phase: "end", open: true, words: "WHITE FLAGGAME OVER", keys: ["REMATCH", "NEW GAME"], focus: "REMATCH", inert: true });
-  assert.equal(mt.reducedEnd, "end", "reduced motion: surrender ends without the wait");
-  assert.deepEqual(mt.ends, ["flag", "flag"]);
-  assert.equal(mt.back2intro, "intro");
-  assert.deepEqual(mt.events.slice(0, 7), ["match:count", "match:play", "match:paused", "match:play", "match:paused", "match:flag", "match:lost"]);
-  assert.equal(mt.same, true, "destroy (Recall) restores the exact DOM: overlay gone, inert and focus marks undone");
-
-  // No layout read on any phase change or countdown beat (the kit's slam() read offsetWidth each
-  // time), the sticker still slams (its animation restarts), and the white flag's wait dies with
-  // the engine (it outlived destroy()).
-  const mr = await page.evaluate(async () => {
-    const until = async (ok) => {
-      for (const t0 = performance.now(); !ok() && performance.now() - t0 < 5000; ) await new Promise((r) => setTimeout(r, 20));
-    };
-    const board = document.createElement("div");
-    board.className = "bui";
-    board.setAttribute("style", "position: relative; width: 640px; height: 400px");
-    document.body.prepend(board);
-    let reads = 0, armed = true;
-    const undo = [];
-    for (const [proto, names] of [[HTMLElement.prototype, ["offsetWidth", "offsetHeight", "offsetTop", "offsetLeft"]], [Element.prototype, ["clientWidth", "clientHeight", "scrollTop"]]])
-      for (const n of names) {
-        const d = Object.getOwnPropertyDescriptor(proto, n);
-        Object.defineProperty(proto, n, { ...d, get() { if (armed) reads++; return d.get.call(this); } });
-        undo.push(() => Object.defineProperty(proto, n, d));
-      }
-    for (const [o, n] of [[Element.prototype, "getBoundingClientRect"], [Element.prototype, "getClientRects"], [window, "getComputedStyle"]]) {
-      const f = o[n];
-      o[n] = function (...a) { if (armed) reads++; return f.apply(this, a); };
-      undo.push(() => (o[n] = f));
-    }
-    const e = fizlet.createEngine({ root: board });
-    const m = fizlet.match(e, board, { count: 2 });
-    const sticker = m.el.querySelector(".bui-sticker");
-    m.start();
-    await until(() => m.phase === "play");
-    m.pause(true);
-    armed = false;
-    const anim = sticker.getAnimations()[0]?.currentTime ?? -1;
-    armed = true;
-    m.pause(false);
-    m.finish(true);
-    m.intro();
-    armed = false;
-    undo.forEach((u) => u());
-    // The flag's wait: pause, surrender, then Recall before it ends.
-    const pending = new Set(), st = window.setTimeout, ct = window.clearTimeout;
-    window.setTimeout = (f, ms, ...a) => { const id = st(f, ms, ...a); if (ms === 480) pending.add(id); return id; };
-    window.clearTimeout = (id) => (pending.delete(id), ct(id));
-    m.start();
-    await until(() => m.phase === "play");
-    m.pause(true);
-    m.el.querySelector("[data-k=surrender]").click();
-    const armedFlag = pending.size;
-    e.destroy();
-    window.setTimeout = st;
-    window.clearTimeout = ct;
-    board.remove();
-    return { reads, anim, armedFlag, left: pending.size, phase: m.phase };
-  });
-  assert.equal(mr.reads, 0, "match reads no layout: start, two beats, play, pause, resume, end, intro");
-  assert.ok(mr.anim >= 0 && mr.anim < 300, `the sticker's slam restarted on pause (at ${mr.anim} ms)`);
-  assert.equal(mr.armedFlag, 1, "the white flag waits");
-  assert.equal(mr.left, 0, "destroy() clears the white flag's wait");
-
-  assert.deepEqual(errors, []);
-  console.log("Browser: ledger restores exactly, host edits win, one rAF for many engines, auto-pause (hidden, editable, offscreen), destroy, layout guard, input, embed, match passed.");
-
-  {
   where = "board-page";
   const bp = await browser.newPage({ viewport: { width: 800, height: 600 } });
   bp.on("pageerror", (e) => errors.push(e.message));
@@ -1699,7 +1469,7 @@ ${fig("home#hero", "Sparks over the logo")}${box("home#box", "Sparks in a box")}
 
   where = "containment";
   await containTest();
-  console.log("Browser: CSS containment on every owned root (mount, pad, match overlay, launch burst; slot stage strict), nothing moves, Recall exact passed.");
+  console.log("Browser: CSS containment on every owned root (pad; slot stage strict), nothing moves, Recall exact passed.");
 } catch (e) {
   console.error(`::error title=Fizlet browser test (${where})::${e.message}`);
   throw e;

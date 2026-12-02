@@ -2,7 +2,7 @@
 :root {
   --sans: Inter, "SF Pro Display", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  /* fizlet.com's shadow direction (BOARD-UI.md 4.1): straight below. Every hard base on the site,
+  /* fizlet.com's shadow direction: straight below. Every hard base on the site,
      and any component vendored in (keys, cards, the console and cartridges), takes it from here. */
   --shadow-x: 0;
   --shadow-y: 1;

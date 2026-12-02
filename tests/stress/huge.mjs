@@ -20,9 +20,7 @@ const CASES = {
   "new Grid(cell,cap,w,h)": (m, v) => new m.CO.Grid(32, v, 640, 480),
   "new Board(cols,rows)": (m, v) => new m.GR.Board(v, v),
   "new FrameRing(cap)": (m, v) => new m.PF.FrameRing(v),
-  "memory({cap})": (m, v) => m.PR.memory({ peers: 2, cap: v }),
   "drops({cap})": (m, v) => m.RU.drops(m.K.createEngine(), { kinds: ["a"], cap: v }),
-  "presence({cap})": (m, v) => m.PR.presence(m.K.createEngine(), { transport: m.PR.memory({ peers: 2 }).ends[0], slot: 0, players: 2, cap: v, input: () => 0, step() {} }),
 };
 // Calls that loop forever on a cell id that is not an integer on the board (value unused).
 const HANGS = {
@@ -36,12 +34,12 @@ const HANGS = {
 };
 const FIXTURE = { "fixture(cap)": (m, v) => Array.from({ length: v }, () => ({ v: 0 })) };
 const VALUES = [1e9, 2 ** 53];
-const CLEAR = /^(RangeError|TypeError|Error): (fizlet|Grid|effects|presence|timeline|camera|steer|rules|Board|perf|pool|events)\b/;
+const CLEAR = /^(RangeError|TypeError|Error): (fizlet|Grid|effects|timeline|camera|steer|rules|Board|perf|pool|events)\b/;
 
 async function child(name, v) {
   const m = {
     K: await import("../../src/index.ts"), FX: await import("../../src/fx.ts"), ST: await import("../../src/steer.ts"), RU: await import("../../src/rules.ts"),
-    CO: await import("../../src/collide.ts"), GR: await import("../../src/grid.ts"), PF: await import("../../src/perf.ts"), PR: await import("../../src/presence.ts"),
+    CO: await import("../../src/collide.ts"), GR: await import("../../src/grid.ts"), PF: await import("../../src/perf.ts"),
   };
   const t0 = performance.now();
   try {

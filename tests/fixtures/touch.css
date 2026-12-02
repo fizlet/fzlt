@@ -1,0 +1,16 @@
+/* The page's half of @fzlt/core/touch, as a page writes it (the package ships no CSS): a tap is a
+   tap, never a double-tap zoom; game surfaces take every touch gesture; animation slots let the page
+   scroll up and down through them, but never pan sideways or zoom. No overscroll-behavior: on a
+   clipping box Chromium reads it as "keep the wheel", and the page stops under the pointer. */
+.bui {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.bui:is([data-fizlet-host], [data-touch-lock]),
+.bui :is([data-fizlet-host], [data-touch-lock]) {
+  touch-action: none;
+}
+.bui :is(.ae-slot, [data-fizlet-slot], [data-touch-lock="y"]) {
+  touch-action: pan-y;
+}

@@ -1,13 +1,17 @@
 /**
  * @fzlt/core/embed: drop a game onto any page with one small config.
- *   palette   - hex colours for the Board UI roles (anything else is ignored: no CSS injection)
+ *   palette   - CSS custom properties for the game's host, hex colours only (anything else is
+ *               ignored: no CSS injection)
  *   easterEgg - false: open now. true / {...}: stay dormant (tiny listeners only) until a trigger
  *               (key sequence, gesture on a selector, click on a selector), then lazy-load the game.
  *   toggle    - a floating key to reopen / close once unlocked. Escape closes and restores the page.
  * Keys typed in fields never count, only a position and a
  * timestamp are kept for the sequence (never the typed text), and destroy() removes everything.
  */
-import { applyPalette, type Palette } from "./ui/board-ui";
+
+/** Hex colours by CSS custom property name (`{ "--accent": "#8573ee" }`), set on the game's host. */
+export type Palette = { [name: `--${string}`]: string };
+const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i, NAME = /^--[\w-]+$/;
 
 type Scope = "desktop" | "mobile" | "all";
 /** What wakes a dormant embed: a key sequence (`"konami"` or your own keys), a gesture or a click on
@@ -28,13 +32,14 @@ export interface EasterEgg {
   /** Show the floating toggle key once unlocked (default true). */
   toggle?: boolean;
 }
-/** The one config an embed takes: its name, the toggle label, the Board UI palette and the easter egg. */
+/** The one config an embed takes: its name, the toggle label, the palette and the easter egg. */
 export interface EmbedConfig {
   /** Short id: data-<name>-trigger / data-<name>-ignore, the toggle label. */
   name: string;
   /** Label on the toggle key (default: name). */
   label?: string;
-  /** Hex colours for the Board UI roles, applied to the game's host (anything else is ignored). */
+  /** Hex colours by custom property name (`"--accent"`), set on the game's host before it mounts;
+   *  a name that is not `--name` or a value that is not a hex colour is ignored. */
   palette?: Palette;
   /** false or absent: no trigger (see `open`). true (the defaults) or an EasterEgg: dormant until a
    *  trigger fires. */
@@ -78,7 +83,7 @@ export function embed(load: () => Promise<Mount> | Mount, cfg: EmbedConfig) {
       host.setAttribute(`data-${cfg.name}-ignore`, "");
       host.setAttribute("data-fizlet-host", cfg.name);
       document.body.append(host);
-      if (cfg.palette) applyPalette(host, cfg.palette);
+      if (cfg.palette) for (const [k, v] of Object.entries(cfg.palette)) if (NAME.test(k) && typeof v === "string" && HEX.test(v)) host.style.setProperty(k, v);
       game = mount(host, cfg);
       paint();
     })().finally(() => pending === p && (pending = null));

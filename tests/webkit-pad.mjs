@@ -1,5 +1,5 @@
 // @fzlt/core/pad in WebKit and Chromium (tests/engines.mjs, BROWSERS), on a 390 x 844 touch phone
-// with the Board UI kit CSS: the stick, the d-pad, a hold key and a toggle. Fingers are synthetic
+// with a page's pad layout (tests/fixtures/pad.css, touch.css): the stick, the d-pad, a hold key and a toggle. Fingers are synthetic
 // PointerEvents on the pad's elements (WebKit has no CDP touch; a synthetic pointer can't be
 // captured, which pad allows) and `page.touchscreen.tap` for real one-finger taps. The regression
 // shapes of a touch that iOS ends badly: only `lostpointercapture`, or nothing; the control lets go,
@@ -14,7 +14,7 @@ const bundle = (await build({
   stdin: { contents: 'export { createEngine } from "./src/index.ts"; export { controls } from "./src/input.ts"; export { pad } from "./src/pad.ts";', resolveDir: process.cwd(), loader: "ts" },
   bundle: true, format: "iife", globalName: "fizlet", write: false, logLevel: "silent",
 })).outputFiles[0].text;
-const CSS = readFileSync("src/ui/board-ui.css", "utf8");
+const CSS = readFileSync("tests/fixtures/touch.css", "utf8") + readFileSync("tests/fixtures/pad.css", "utf8");
 
 const PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <body style="margin:0"><style>${CSS}</style><div class="bui" id="board" style="position:relative;width:390px;height:844px"></div><script>${bundle}</script></body>`;

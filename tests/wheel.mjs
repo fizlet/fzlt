@@ -1,9 +1,9 @@
 // A wheel (a trackpad, a mouse) over an animation or a game on a page always scrolls the page
 // (owner, 2026-11-22: "make sure the heroes and other animations don't block scrolling from the
-// trackpad"). In Chromium with the Board UI kit's CSS: a wheel over a clipping slot (overflow:
+// trackpad"). In Chromium with a page's touch CSS (tests/fixtures/touch.css): a wheel over a clipping slot (overflow:
 // hidden, as every slot is), a game host and a turntable moves window.scrollY; on a phone a vertical
 // swipe over the slot and the turntable scrolls the page too. The control: the same page with the
-// kit's old `overscroll-behavior: none` on the surfaces keeps the wheel, so the check can fail.
+// old `overscroll-behavior: none` on the surfaces keeps the wheel, so the check can fail.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
@@ -14,7 +14,7 @@ const bundle = (await build({
   stdin: { contents: 'export { createEngine } from "./src/index.ts"; export * from "./src/turntable.ts";', resolveDir: process.cwd(), loader: "ts" },
   bundle: true, format: "iife", globalName: "fz", write: false, logLevel: "silent",
 })).outputFiles[0].text;
-const KIT = readFileSync("src/ui/board-ui.css", "utf8");
+const KIT = readFileSync("tests/fixtures/touch.css", "utf8");
 const OLD = ".bui :is([data-fizlet-host],.ae-slot,[data-fizlet-slot]){overscroll-behavior:none}";
 
 const PAGE = (css) => `<!doctype html><html class="bui"><head><meta name="viewport" content="width=device-width, initial-scale=1">

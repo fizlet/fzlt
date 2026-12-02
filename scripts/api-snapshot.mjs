@@ -8,7 +8,9 @@
 //   npm run api:write                  rebuild, then write api/<brick>.api.txt for each COMPLETE brick
 //   npm run api:check                  rebuild, then fail when a snapshot is stale (run api:write)
 //   npm run api:check -- --base <ref>  also fail when a snapshot changed since <ref> and the CHANGELOG's
-//                                      "## Unreleased" does not name that brick (CI: --base HEAD^)
+//                                      "## Unreleased" does not name that brick (CI: --base HEAD^); in a
+//                                      release PR (package.json's version differs from <ref>'s) the new
+//                                      version's own section counts too
 //
 // COMPLETE bricks keep their API (README "Status flags"): a change here needs a CHANGELOG line, and
 // a breaking one moves the brick back to BETA. Adding a newly COMPLETE brick needs no line.
@@ -97,14 +99,21 @@ export function snapshots(bricks, root = ".") {
   return out;
 }
 
-/** The CHANGELOG's "## Unreleased" section (without its heading), or "" when there is none. */
-export function unreleased(changelog) {
+/** The text of the CHANGELOG section headed `## <title>` (without its heading), or "". */
+const section = (changelog, title) => changelog.match(new RegExp(`^## ${title}\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m"))?.[1] ?? "";
+
+/**
+ * The CHANGELOG's "## Unreleased" section (without its heading), or "" when there is none. With
+ * `version` (a release PR: package.json's version moves), that release's own section is added: a PR
+ * that lands a change and its release at once names the change there.
+ */
+export function unreleased(changelog, version = null) {
   const m = changelog.match(/^## Unreleased[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
-  return m ? m[1] : "";
+  return (m ? m[1] : "") + (version ? section(changelog, version.replace(/[.]/g, "\\.")) : "");
 }
 
 /** Words that also name a brick in the CHANGELOG, besides its module names (case-insensitive). */
-const ALIASES = { kernel: ["kernel", "@fzlt/core/kernel", "`@fzlt/core`"], ui: ["board ui"] };
+const ALIASES = { kernel: ["kernel", "@fzlt/core/kernel", "`@fzlt/core`"] };
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Does `text` name the brick: one of its module names (not as a prefix of a longer path), or an alias. */
@@ -122,7 +131,7 @@ export function mentions(brick, text) {
  * from the base or left it (new ids are not changes); unannounced are changed ids the CHANGELOG's
  * Unreleased section does not name.
  */
-export function compare({ current, committed, base = null, changelog, bricks }) {
+export function compare({ current, committed, base = null, changelog, bricks, version = null }) {
   const ids = new Set([...current.keys(), ...committed.keys()]);
   const stale = [...ids].filter((id) => current.get(id) !== committed.get(id)).sort();
   const from = base ?? committed, to = base ? committed : current;
@@ -130,7 +139,7 @@ export function compare({ current, committed, base = null, changelog, bricks }) 
   // (a package rename, fizlet → fzlt → @fzlt/core, is not an API change of the brick).
   const decls = (t) => t?.replace(/^#{1,2} .*\n/gm, "");
   const changed = [...from.keys()].filter((id) => decls(from.get(id)) !== decls(to.get(id))).sort();
-  const notes = unreleased(changelog);
+  const notes = unreleased(changelog, version);
   const unannounced = changed.filter((id) => !mentions(bricks.find((b) => b.id === id) ?? { id, modules: [] }, notes));
   return { stale, changed, unannounced };
 }
@@ -180,11 +189,14 @@ async function main(argv) {
   }
 
   const base = baseRef ? readRef(baseRef) : null;
-  const { stale, changed, unannounced } = compare({ current, committed, base, changelog, bricks: BRICKS });
+  // A release PR (the version moves since the base): the new version's section names its changes too.
+  const now = JSON.parse(readFileSync("package.json", "utf8")).version;
+  const was = baseRef ? JSON.parse(execFileSync("git", ["show", `${baseRef}:package.json`], { encoding: "utf8" })).version : now;
+  const { stale, changed, unannounced } = compare({ current, committed, base, changelog, bricks: BRICKS, version: was !== now ? now : null });
   const errors = [];
   if (stale.length) errors.push(`stale API snapshots (an export changed, or a brick became or stopped being COMPLETE): ${stale.join(", ")}. Run npm run api:write and commit ${DIR}/.`);
   for (const id of unannounced)
-    errors.push(`${id}: its public API changed${baseRef ? ` since ${baseRef}` : ""} but CHANGELOG.md's "## Unreleased" does not name it (e.g. \`@fzlt/core/${id}\`). COMPLETE bricks keep their API: say what changed, and move it back to BETA if it breaks.`);
+    errors.push(`${id}: its public API changed${baseRef ? ` since ${baseRef}` : ""} but CHANGELOG.md's "## Unreleased" (or, in a release PR, the new version's section) does not name it (e.g. \`@fzlt/core/${id}\`). COMPLETE bricks keep their API: say what changed, and move it back to BETA if it breaks.`);
   if (errors.length) {
     for (const e of errors) console.error(`::error::${e}`);
     return 1;

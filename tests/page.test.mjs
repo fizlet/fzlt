@@ -11,7 +11,7 @@ const HERO_CHUNK = 10240, SCENE_MIN = 3072; // LAYERS.md: live chunk ≤ 10 KB g
 test("page build: only kernel, slot, input and fx; inside the hero budget", async () => {
   const res = await build({ entryPoints: ["scripts/page-build.ts"], bundle: true, minify: true, write: false, format: "esm", target: "es2022", metafile: true, logLevel: "silent" });
   const inputs = Object.keys(res.metafile.inputs).filter((p) => p.startsWith("src/")).sort();
-  const banned = inputs.filter((p) => /src\/(sound|debug|pad|hud|match|board-page|presence|embed|grid|sprite|ui\/)/.test(p));
+  const banned = inputs.filter((p) => /src\/(sound|debug|pad|hud|board-page|embed|grid|sprite)/.test(p));
   assert.deepEqual(banned, [], "no game-only brick in the page build");
   assert.deepEqual(inputs.filter((p) => !p.startsWith("src/kernel/")), ["src/fx.ts", "src/input.ts", "src/slot.ts"]);
   const gz = gzipSync(res.outputFiles[0].contents).length, budget = BUDGETS.find(([, entry]) => entry === "scripts/page-build.ts")[2];

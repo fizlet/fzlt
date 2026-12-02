@@ -3,7 +3,9 @@
 ## What this repository is
 
 After the split, this repository holds `@fzlt/core` and nothing else. It is public and MIT-licensed
-at `fizlet/fzlt`. It contains:
+at `fizlet/fzlt`. The core is generic: bricks any page or game can use. Some pieces moved out of
+the core in 0.31.0 and are no longer part of it; earlier published versions are unchanged. The
+measurements below are from before that (2026-11-20) and are kept as they were. It contains:
 
 - `src/` (the bricks), `bin/fzlt.mjs`, the build (`scripts/build.mjs`) and the size budgets
   (`scripts/sizes.mjs`, `npm run size`).

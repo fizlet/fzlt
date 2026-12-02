@@ -21,7 +21,7 @@ function fixture(files) {
 
 const KERNEL = { id: "kernel", modules: [{ name: "@fzlt/core", dts: "dist/index.d.ts" }] };
 const FX = { id: "fx", modules: [{ name: "@fzlt/core/fx", dts: "dist/fx.d.ts" }] };
-const UI = { id: "ui", modules: [{ name: "@fzlt/core/ui", dts: "dist/ui/board-ui.d.ts" }] };
+const GRID = { id: "grid", modules: [{ name: "@fzlt/core/grid", dts: "dist/grid.d.ts" }] };
 
 test("comments go, strings stay: a doc edit is not an API change", () => {
   const src = `/** Docs. */\nexport declare const a: "x // y" | '/* z */'; // trailing\n/* block\n */\nexport type T = \`a\${string}//b\`;\n`;
@@ -58,14 +58,27 @@ test("the Unreleased section is the text between its heading and the next releas
   assert.equal(unreleased("# Changelog\n\n## Unreleased\n\n- a\n\n## 0.20.0\n\n- b\n"), "\n- a\n\n");
   assert.equal(unreleased("# Changelog\n\n## Unreleased\n- only\n"), "- only\n");
   assert.equal(unreleased("# Changelog\n\n## 0.20.0\n- b\n"), "");
+  // A release PR (package.json's version moves): that version's own section counts too.
+  assert.equal(unreleased("# Changelog\n\n## 0.21.0\n\n- c\n\n## 0.20.0\n- b\n", "0.21.0"), "\n- c\n\n");
+  assert.equal(unreleased("# Changelog\n\n## Unreleased\n- a\n## 0.21.0\n- c\n## 0.20.0\n- b\n", "0.21.0"), "- a\n- c\n");
+  assert.equal(unreleased("# Changelog\n\n## 0.20.0\n- b\n", "0.21.0"), "", "no section for that version: nothing");
+  assert.equal(unreleased("# Changelog\n\n## 0.21.0.1\n- x\n", "0.21.0"), "", "the exact version only");
+});
+
+test("CI check on a release PR: a change named in the new version's section is announced", () => {
+  const base = m({ kernel: "k1", fx: "f1" });
+  const committed = m({ kernel: "k1" });
+  const log = "# Changelog\n\n## 0.21.0\n\n### Removed\n\n- `@fzlt/core/fx`\n\n## 0.20.0\n\n- b\n";
+  assert.deepEqual(compare({ current: committed, committed, base, changelog: log, bricks }).unannounced, ["fx"], "without the version: not announced");
+  assert.deepEqual(compare({ current: committed, committed, base, changelog: log, bricks, version: "0.21.0" }).unannounced, []);
 });
 
 test("a brick is named by a module name, not by a longer path or a bare word", () => {
   assert.ok(mentions(FX, "- **`@fzlt/core/fx`**: blast takes a scale."));
   assert.ok(mentions(FX, "@fzlt/core/fx."));
   assert.ok(!mentions(FX, "@fzlt/core/fxlite and fx in general"));
-  assert.ok(!mentions(UI, "`@fzlt/core/ui/board-ui.css` gets a token"), "the stylesheet is not the JS API");
-  assert.ok(mentions(UI, "Board UI: a new key style"));
+  assert.ok(!mentions(GRID, "`@fzlt/core/grid/extra.css` gets a rule"), "a longer path is not the brick");
+  assert.ok(!mentions(GRID, "a grid of keys"), "a bare word is not the brick");
   assert.ok(mentions(KERNEL, "- **Kernel: `engine.busy(seconds)`**"));
   assert.ok(mentions(KERNEL, "`@fzlt/core`: createEngine takes a clock"));
   assert.ok(mentions(KERNEL, "@fzlt/core/kernel"));
@@ -73,7 +86,7 @@ test("a brick is named by a module name, not by a longer path or a bare word", (
 });
 
 const LOG = (lines) => `# Changelog\n\n## Unreleased\n\n${lines}\n\n## 0.20.0\n\n- \`@fzlt/core/fx\`: old news\n`;
-const bricks = [KERNEL, FX, UI];
+const bricks = [KERNEL, FX, GRID];
 const m = (o) => new Map(Object.entries(o));
 
 test("a package rename in the headings is stale until written, but not an API change", () => {
@@ -98,7 +111,7 @@ test("local check: a changed export is stale, and unannounced until the CHANGELO
 
 test("CI check: snapshots changed since the base need a CHANGELOG line; new COMPLETE bricks don't", () => {
   const base = m({ kernel: "k1", fx: "f1" });
-  const committed = m({ kernel: "k2", fx: "f1", ui: "u1" });
+  const committed = m({ kernel: "k2", fx: "f1", grid: "g1" });
   const r = compare({ current: committed, committed, base, changelog: LOG("- nothing"), bricks });
   assert.deepEqual(r, { stale: [], changed: ["kernel"], unannounced: ["kernel"] });
   assert.deepEqual(compare({ current: committed, committed, base, changelog: LOG("- **Kernel: busy(sec)**"), bricks }).unannounced, []);
@@ -106,7 +119,7 @@ test("CI check: snapshots changed since the base need a CHANGELOG line; new COMP
   const dropped = compare({ current: m({ kernel: "k1" }), committed: m({ kernel: "k1" }), base, changelog: LOG("- nothing"), bricks });
   assert.deepEqual(dropped.unannounced, ["fx"]);
   // Stale beats everything: the committed snapshot must match the build.
-  assert.deepEqual(compare({ current: m({ kernel: "k3", fx: "f1", ui: "u1" }), committed, base, changelog: LOG("- kernel"), bricks }).stale, ["kernel"]);
+  assert.deepEqual(compare({ current: m({ kernel: "k3", fx: "f1", grid: "g1" }), committed, base, changelog: LOG("- kernel"), bricks }).stale, ["kernel"]);
 });
 
 test("snapshots read back from api/ and from a git ref", () => {

@@ -10,6 +10,7 @@
  * (tests/math-engines.mjs), while those browsers' own builtins differ from them (measured on
  * Chromium 153 and WebKit 26: about 3% of sin and cos results and 18% of atan2's). `hypot` is V8's
  * two-argument Math.hypot, written out (moved here from `@fzlt/core/steer`, which re-exports it).
+ * `hash32` is FNV-1a over a byte view of a sim's state: integer maths, so the same hash everywhere.
  *
  * One limit: past |x| = 2^20·π/2 (about 1.6 million radians) fdlibm's exact reduction needs a big
  * table; here such an x is first taken mod 2π (`%` is exact), so every engine still agrees, but V8's
@@ -171,3 +172,10 @@ export const hypot = (dx: number, dy: number) => {
   const ax = Math.abs(dx), ay = Math.abs(dy), max = ax > ay ? ax : ay, z = max === 0 ? 1 : max, p = ax / z, q = ay / z;
   return ax === Infinity || ay === Infinity ? Infinity : Math.sqrt(p * p + q * q) * max;
 };
+
+/** FNV-1a over bytes: a 32-bit hash of a byte view of your state's typed arrays (make the view once),
+ *  the same on every engine. Compare it across runs or peers to catch a desync; `h` continues a hash. */
+export function hash32(bytes: Uint8Array, h = 0x811c9dc5): number {
+  for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i]!, 16777619);
+  return h >>> 0;
+}
