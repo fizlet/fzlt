@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { BUDGETS } from "../scripts/sizes.mjs";
 import { readmeSizes } from "../scripts/readme-sizes.mjs";
-import { BRICKS, PLANNED, STATUS, BETA_LINE } from "../scripts/bricks.mjs";
+import { BRICKS, PLANNED, STATUS, BETA_LINE, CORE_LINE } from "../scripts/bricks.mjs";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const readme = readFileSync("README.md", "utf8");
@@ -60,6 +60,7 @@ test("the README table shows each brick's flag, and the beta line", () => {
       assert.equal(row.split(" | ")[1], STATUS[b.status].label, `README: ${m.name} is ${STATUS[b.status].label} in scripts/bricks.mjs`);
     }
   assert.ok(readme.replace(/\n> /g, " ").includes(BETA_LINE), "README: the beta line, word for word");
+  assert.ok(readme.includes(CORE_LINE), "README: the core line, word for word");
 });
 
 test("readmeSizes: rewrites the size column and the kernel bytes from measured sizes (a release step, not a PR gate)", () => {
@@ -67,18 +68,14 @@ test("readmeSizes: rewrites the size column and the kernel bytes from measured s
     "9. **Budgets in CI.** Kernel ≤ 4 KB gzip (measured: 1,000 bytes); each brick",
     "| `@fzlt/core` / `@fzlt/core/kernel` | COMPLETE | createEngine | 0.1 KB |",
     "| `@fzlt/core/fx` | COMPLETE | effects | 9.9 KB (old) |",
-    "| `@fzlt/core/arcade` | COMPLETE | the shell | old |",
-    "| `@fzlt/core/ui` + `@fzlt/core/ui/board-ui.css` | COMPLETE | Board UI | old |",
-    "| `@fzlt/core/ui/tokens.json` | COMPLETE | tokens | data |",
+    "| `@fzlt/core/rules` | COMPLETE | waves | old |",
   ].join("\n");
-  const sizes = Object.entries({ "@fzlt/core (kernel)": 3439, "@fzlt/core/fx": 2797, "@fzlt/core/arcade": 21970, "@fzlt/core/arcade (hud omitted)": 17964, "@fzlt/core/ui (js)": 2884, "@fzlt/core/ui (css)": 4884 }).map(([name, gzip]) => ({ name, gzip }));
+  const sizes = Object.entries({ "@fzlt/core (kernel)": 3439, "@fzlt/core/fx": 2797, "@fzlt/core/rules": 1318 }).map(([name, gzip]) => ({ name, gzip }));
   const out = readmeSizes(md, sizes).split("\n");
   assert.match(out[0], /\(measured: 3,439 bytes\)/);
   assert.match(out[1], /\| 3\.4 KB \|$/);
   assert.match(out[2], /\| 2\.7 KB \(`emitter`/);
-  assert.match(out[3], /\| 17\.5 KB for a card game.*; 21\.5 KB with `skirmishHud`/);
-  assert.match(out[4], /\| 2\.8 KB \+ 4\.8 KB css \|$/);
-  assert.equal(out[5], md.split("\n")[5], "tokens.json has no size of its own");
+  assert.match(out[3], /\| 1\.3 KB \|$/);
   assert.equal(readmeSizes(out.join("\n"), sizes), out.join("\n"), "idempotent");
   assert.throws(() => readmeSizes("| `@fzlt/core/nope` | BETA | x | 1 KB |", sizes), /no known module/);
 });

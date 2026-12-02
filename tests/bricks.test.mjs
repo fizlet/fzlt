@@ -731,7 +731,7 @@ test("K5: no plain-sqrt distance in a brick; the exact hypot (@fzlt/core/math, r
   // Math.sqrt(x * x + y * y) differs from Math.hypot in the last bit for ~40% of inputs, and a
   // replay that keeps every bit needs the same distance everywhere (the Fizlet factory's lesson K5).
   const { readdirSync, readFileSync } = await import("node:fs");
-  const dirs = ["src", "src/kernel", "src/ui"], plain = /Math\.sqrt\(\s*([\w.[\]!]+)\s*\*\s*\1\s*\+\s*([\w.[\]!]+)\s*\*\s*\2\s*\)/;
+  const dirs = ["src", "src/kernel"], plain = /Math\.sqrt\(\s*([\w.[\]!]+)\s*\*\s*\1\s*\+\s*([\w.[\]!]+)\s*\*\s*\2\s*\)/;
   const found = [];
   for (const d of dirs)
     for (const f of readdirSync(d).filter((f) => f.endsWith(".ts")))

@@ -2,6 +2,10 @@
 
 Facts for the owner's decision on which bricks stay public in `@fzlt/core`. No recommendation here.
 
+> Measured on 2026-11-20 and kept as it was. Since 0.31.0 some of the modules below are no longer part
+> of the core (the CHANGELOG's 0.31.0 entry lists them under "Removed"); earlier published versions
+> are unchanged.
+
 **How it was measured** (2026-11-20, branch `split/fzlt-package` off main b8783b9, before the site was removed; the game column was re-measured the same day by a grep of the game repos):
 
 - **gzip**: `measure()` from `scripts/sizes.mjs` (the CI size budget's own measure: esbuild minify, ES2022, everything the import pulls in, zlib gzip), Node 24, esbuild 0.28.2. One row per public module; the size entry is the module's headline entry in `scripts/bricks.mjs`.

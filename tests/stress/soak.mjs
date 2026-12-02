@@ -19,7 +19,6 @@ const { Board, BLOCKED } = await import("../../src/grid.ts");
 const { camera } = await import("../../src/camera.ts");
 const { timeline } = await import("../../src/timeline.ts");
 const { FrameRing } = await import("../../src/perf.ts");
-const { presence, memory, hash32 } = await import("../../src/presence.ts");
 
 const MB = 1024 * 1024;
 
@@ -30,7 +29,6 @@ export function world(seed, steps, leak = false, skip = new Set()) {
   const rnd = prng(seed);
   const A = createEngine({ seed, events: 256 }); // every brick
   const B = createEngine({ seed, settle: 0.5 }); // a busy(sec) hold spanning the run
-  const C = createEngine({ seed }); // presence peer 1
   const D = createEngine({ seed, events: 64 }); // the event ring held over capacity
   const dt = A.dt;
   const hold = Math.round(steps * 0.6) * dt; // seconds of engine time B is held awake
@@ -73,13 +71,6 @@ export function world(seed, steps, leak = false, skip = new Set()) {
   tl.label("mid", 0.35);
   if (on("timeline")) tl.play();
   const ring = new FrameRing(120);
-  // Presence: A is seat 0, C seat 1, over an in-memory link with latency and jitter.
-  const link = memory({ peers: 2, latency: 1, jitter: 1, seed });
-  const simA = new Uint32Array(4), simC = new Uint32Array(4);
-  const bytesA = new Uint8Array(simA.buffer), bytesC = new Uint8Array(simC.buffer);
-  const pA = presence(A, { transport: link.ends[0], slot: 0, players: 2, input: () => (A.steps & 7), step: (_, inp) => ((simA[0] += inp[0]), (simA[1] += inp[1])), hash: () => hash32(bytesA) });
-  const pC = presence(C, { transport: link.ends[1], slot: 1, players: 2, input: () => (C.steps & 3), step: (_, inp) => ((simC[0] += inp[0]), (simC[1] += inp[1])), hash: () => hash32(bytesC) });
-
   // The game: one system that drives every brick from the step, like a real game would.
   const counts = new Float64Array(4); // labels seen, wave spawns, collects, paths
   const mid = "mid";
@@ -149,17 +140,15 @@ export function world(seed, steps, leak = false, skip = new Set()) {
     });
 
   B.busy(hold);
-  for (const e of [A, B, C, D]) e.start();
+  for (const e of [A, B, D]) e.start();
   const settledAt = new Float64Array([-1]);
   return {
-    A, B, C, D, dt, hold, page, before, settledAt, counts, refused, tl, pA, pC, link, sc, wv, fx, pool,
+    A, B, D, dt, hold, page, before, settledAt, counts, refused, tl, sc, wv, fx, pool,
     frame() {
       const sec = dt * 4; // four steps a frame: the catch-up cap
       A.advance(sec);
-      if (on("presence")) C.advance(sec);
       D.advance(sec);
       B.advance(sec);
-      if (on("presence")) link.tick(), link.tick();
       if (settledAt[0] < 0 && !B.running) settledAt[0] = B.steps;
     },
     scan() {
@@ -170,7 +159,7 @@ export function world(seed, steps, leak = false, skip = new Set()) {
         "drops.x": dr.x, "drops.y": dr.y, "drops.age": dr.age, "drops.landY": dr.landY, "perf.ring": ring.ms, "timeline.target": arr,
         "engine.time": A.time, "engine.steps": A.steps, "B.time": B.time, "waves.countdown": wv.countdown, "waves.left": wv.left,
         "score.points": sc.points, "camera.zoom": cam.zoom, "camera.width": cam.width, "timeline.time": tl.time, "fx.shake": fx.shake,
-        "ring.dropped": D.events.dropped, "presence.frame": pA.frame,
+        "ring.dropped": D.events.dropped,
       });
     },
     leaked,
@@ -206,10 +195,9 @@ async function phase(o, steps, skip) {
   const hold = { holdSec: w.hold, settledAtStep: settleStep, expectedStep: expectSettle, offBySteps: settleStep < 0 ? null : settleStep - expectSettle };
   const ring = { dropped: w.D.events.dropped, crossedSmi: w.D.events.dropped > 2 ** 30 };
   const pools = { cap: w.pool.cap, used: w.pool.size, refused: w.refused[0] };
-  const presenceR = { frameA: w.pA.frame, frameC: w.pC.frame, desyncA: w.pA.desync, desyncC: w.pC.desync, stallsA: w.pA.stalls, queued: w.link.queued, dropped: w.link.dropped };
-  for (const e of [A, w.B, w.C, w.D]) e.destroy();
+  for (const e of [A, w.B, w.D]) e.destroy();
   const after2 = snapshot(w.page.body), recall = after2 === w.before;
-  return { steps, heapSpread, youngMax, youngPerM, bad, drift, labels, hold, ring, pools, presence: presenceR, recall, before: w.before, after: after2, windows };
+  return { steps, heapSpread, youngMax, youngPerM, bad, drift, labels, hold, ring, pools, recall, before: w.before, after: after2, windows };
 }
 
 export async function soak(o) {
@@ -228,7 +216,6 @@ export async function soak(o) {
     labelsOnTime: Math.abs(m.labels.seen - m.labels.expected) <= 2,
     // Settle is checked once a frame (4 steps here): it may land up to 3 steps after the exact step, never before.
     holdSettles: m.hold.offBySteps !== null && m.hold.offBySteps >= 0 && m.hold.offBySteps < 4,
-    presenceInSync: m.presence.desyncA < 0 && m.presence.desyncC < 0,
   };
   return {
     pass: Object.values(checks).every(Boolean),
@@ -240,7 +227,7 @@ export async function soak(o) {
     youngGCsPerMillion: m.youngPerM,
     youngGCsMaxWindow: m.youngMax,
     nan: m.bad.length ? m.bad : d?.bad ?? [],
-    drift: m.drift, labels: m.labels, hold: m.hold, ring: m.ring, pools: m.pools, presence: m.presence,
+    drift: m.drift, labels: m.labels, hold: m.hold, ring: m.ring, pools: m.pools,
     dom: d && { steps: d.steps, recall: d.recall ? "exact" : { before: d.before, after: d.after }, heapSpreadMB: d.heapSpread, youngGCsPerMillion: d.youngPerM, nan: d.bad },
     windows: m.windows,
   };
@@ -248,7 +235,7 @@ export async function soak(o) {
 
 export async function main(argv) {
   // --skip fx,camera,…: leave parts out (to bisect an allocation or a leak). Parts: pool fx steer rules
-  // grid board camera timeline presence ring.
+  // grid board camera timeline ring.
   const o = flags(argv, { steps: 10_000_000, window: 1_000_000, seed: 1, "self-test": false, verbose: false, skip: "", "dom-steps": 200_000 });
   if (o["self-test"]) {
     // The checks must catch a leak and a NaN: run the fixture briefly and expect those to fail.

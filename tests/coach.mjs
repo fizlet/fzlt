@@ -1,6 +1,6 @@
-// @fzlt/core/coach card in Chromium: hidden until shown, shows the step with DOM Battlefield's dashed
-// look on the kit tokens, writes nothing when the same card is shown again, rings the control it is
-// about, ends, and hide clears the ring.
+// @fzlt/core/coach card in Chromium, with no stylesheet: hidden until shown, shows the step with its
+// dashed look inline (themed by custom properties), writes nothing when the same card is shown again,
+// rings the control it is about, ends, and hide clears the ring.
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { chromium } from "playwright";
@@ -13,8 +13,7 @@ try {
   const page = await browser.newPage();
   const errs = [];
   page.on("pageerror", (e) => errs.push(e.message));
-  await page.setContent('<div id=host class=bui style="position:relative;width:600px;height:400px"><button id=fire data-k=fire>FIRE</button></div>');
-  await page.addStyleTag({ path: "src/ui/board-ui.css" });
+  await page.setContent('<div id=host style="position:relative;width:600px;height:400px;--coach-line:#06c4ff"><button id=fire data-k=fire>FIRE</button></div>');
   await page.addScriptTag({ content: js });
   const r = await page.evaluate(async () => {
     // Wait on frames, not milliseconds: MutationObserver records are delivered well before a frame.
@@ -25,7 +24,7 @@ try {
     const hidden0 = [c.el.hidden, getComputedStyle(c.el).display];
     c.show("2/10", "FIRE", "Click, Space, or hold FIRE.", fire);
     await frame();
-    const shown = [c.el.hidden, c.el.textContent, fire.style.outline, getComputedStyle(c.el).borderStyle];
+    const shown = [c.el.hidden, c.el.textContent, fire.style.outline, getComputedStyle(c.el).borderStyle, getComputedStyle(c.el).display, getComputedStyle(c.el).borderTopColor];
     const obs = new MutationObserver((l) => (muts += l.length));
     obs.observe(host, { subtree: true, childList: true, characterData: true, attributes: true });
     c.show("2/10", "FIRE", "Click, Space, or hold FIRE.", fire);
@@ -54,10 +53,12 @@ try {
   assert.equal(r.ownBack, true, "its own inline outline comes back exactly");
   assert.equal(r.lateOn, false, "an already-aborted signal leaves no card");
   assert.deepEqual(errs, []);
-  assert.deepEqual(r.hidden0, [true, "none"], "hidden until shown, and not drawn (the kit's [hidden] rule beats its inline grid)");
+  assert.deepEqual(r.hidden0, [true, "none"], "hidden until shown, and not drawn (its inline display follows hidden)");
   assert.deepEqual(r.shown.slice(0, 2), [false, "2/10FIREClick, Space, or hold FIRE.END PRACTICE"]);
   assert.match(r.shown[2], /dashed/, "the control it is about gets the dashed ring");
-  assert.equal(r.shown[3], "dashed", "DOM Battlefield's dashed card border");
+  assert.equal(r.shown[3], "dashed", "a dashed card border");
+  assert.equal(r.shown[4], "grid", "shown: drawn as its grid");
+  assert.equal(r.shown[5], "rgb(6, 196, 255)", "--coach-line themes the border");
   assert.equal(r.same, 0, "showing the same card again writes nothing");
   assert.equal(r.ended, 1, "End runs onEnd");
   assert.deepEqual(r.after, [true, "", "none"], "hide clears the ring and the card is not drawn");

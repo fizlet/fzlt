@@ -1,4 +1,4 @@
-// @fzlt/core/touch + the kit's touch rules in Chromium's phone emulation (390 x 844, touch, mobile):
+// @fzlt/core/touch + a page's touch rules (tests/fixtures/touch.css) in Chromium's phone emulation (390 x 844, touch, mobile):
 // a double-tap or a pinch on an animation slot or a game host never zooms the page, a sideways swipe
 // on a slot never pans it, a swipe on a game host never scrolls it, and the page stays 390 wide.
 // The same page without the lock is the control: there the pinch and the double-tap do zoom, so the
@@ -19,7 +19,7 @@ const PAGE = `<!doctype html><html class="bui"><head><meta name="viewport" conte
 <div class="slot" id="js"></div>
 ${"<p>Filler so the page scrolls.</p>".repeat(60)}</body></html>`;
 
-/** A fresh phone page; `lock` adds the kit CSS and lockTouch(). */
+/** A fresh phone page; `lock` adds the page's touch CSS and lockTouch(). */
 async function phone(browser, lock) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
@@ -27,7 +27,7 @@ async function phone(browser, lock) {
   page.on("pageerror", (e) => errs.push(e.message));
   await page.setContent(PAGE);
   if (lock) {
-    await page.addStyleTag({ path: "src/ui/board-ui.css" });
+    await page.addStyleTag({ path: "tests/fixtures/touch.css" });
     await page.addScriptTag({ content: js });
     await page.evaluate(() => (window.release = touch.lockTouch()));
   }

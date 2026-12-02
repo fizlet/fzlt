@@ -29,7 +29,7 @@ const SUBPATHS = Object.fromEntries(
 
 /** Every name a brick exports (an example that uses one must import it, not lean on a stand-in). */
 const BRICK_NAMES = new Set();
-for (const f of [...readdirSync("src"), ...readdirSync("src/kernel").map((f) => "kernel/" + f), "ui/board-ui.ts"])
+for (const f of [...readdirSync("src"), ...readdirSync("src/kernel").map((f) => "kernel/" + f)])
   if (f.endsWith(".ts"))
     for (const [, n] of readFileSync(join("src", f), "utf8").matchAll(/^export\s+(?:declare\s+)?(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm))
       BRICK_NAMES.add(n);
@@ -88,9 +88,10 @@ test.after(() => rmSync(dir, { recursive: true, force: true }));
 
 test("the docs have examples, and every one is steered by at most one doc-test tag", () => {
   // The package README keeps its install and kernel examples; each brick's long-form examples moved
-  // with the guides to the docs site at the split (4 here then, 19 in the old README). A drop below
-  // that means the extractor broke, not that the docs shrank.
-  assert.ok(all.length >= 4, `only ${all.length} examples found`);
+  // with the guides to the docs site at the split (4 here then, 19 in the old README; 2 since 0.31.0,
+  // when two left the core with the pieces they showed). A drop below that means the extractor broke,
+  // not that the docs shrank.
+  assert.ok(all.length >= 2, `only ${all.length} examples found`);
   for (const ex of all) assert.ok(["run", "typecheck", "skip"].includes(ex.mode), `${ex.file}:${ex.line}: unknown doc-test tag ${ex.mode}`);
 });
 
@@ -101,7 +102,6 @@ test("every example typechecks against the bricks' types (free names: context va
   writeFileSync(join(dir, "prelude.ts"), "export {};\n");
   writeFileSync(join(dir, "globals.d.ts"), `declare function __ctx(name: string): any;\ndeclare module "*.css";\n`);
   const paths = Object.fromEntries(Object.entries(SUBPATHS).map(([k, v]) => [k, [v]]));
-  paths["@fzlt/core/ui/board-ui.css"] = [join(ROOT, "src/ui/board-ui.css")];
   writeFileSync(join(dir, "tsconfig.json"), JSON.stringify({
     compilerOptions: {
       target: "ES2022", module: "ESNext", moduleResolution: "Bundler", lib: ["ES2022", "DOM", "DOM.Iterable"],
@@ -161,7 +161,6 @@ for (const n of NUMBERS) ctx[n] = () => 0;
     name: "fzlt",
     setup(b) {
       b.onResolve({ filter: /^@fzlt\/core/ }, (a) => {
-        if (a.path === "@fzlt/core/ui/board-ui.css") return { path: join(ROOT, "src/ui/board-ui.css") };
         const p = SUBPATHS[a.path];
         return p ? { path: p } : { errors: [{ text: `no subpath ${a.path}` }] };
       });

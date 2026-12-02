@@ -1,6 +1,6 @@
 {
   "name": "@fzlt/core",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "description": "Fizlet™ (fzlt™) is the bricks for DOM animation and games, by Chris Cooley: a game or an animation boils down to logic and style, from a prompt. Every brick has a gzip budget in CI, there are no runtime dependencies, and the page always comes back.",
   "license": "MIT",
   "author": "Chris Cooley",
@@ -10,9 +10,7 @@
   },
   "homepage": "https://docs.fzlt.dev",
   "type": "module",
-  "sideEffects": [
-    "*.css"
-  ],
+  "sideEffects": false,
   "bin": {
     "fzlt": "bin/fzlt.mjs"
   },
@@ -84,25 +82,9 @@
       "types": "./dist/slot.d.ts",
       "default": "./dist/slot.js"
     },
-    "./presence": {
-      "types": "./dist/presence.d.ts",
-      "default": "./dist/presence.js"
-    },
-    "./presence/check": {
-      "types": "./dist/presence-check.d.ts",
-      "default": "./dist/presence-check.js"
-    },
-    "./presence/rollback": {
-      "types": "./dist/rollback.d.ts",
-      "default": "./dist/rollback.js"
-    },
     "./hud": {
       "types": "./dist/hud.d.ts",
       "default": "./dist/hud.js"
-    },
-    "./match": {
-      "types": "./dist/match.d.ts",
-      "default": "./dist/match.js"
     },
     "./rules": {
       "types": "./dist/rules.d.ts",
@@ -172,10 +154,6 @@
       "types": "./dist/water.d.ts",
       "default": "./dist/water.js"
     },
-    "./props": {
-      "types": "./dist/props.d.ts",
-      "default": "./dist/props.js"
-    },
     "./beam": {
       "types": "./dist/beam.d.ts",
       "default": "./dist/beam.js"
@@ -208,10 +186,6 @@
       "types": "./dist/turntable.d.ts",
       "default": "./dist/turntable.js"
     },
-    "./ribbon-tracks": {
-      "types": "./dist/ribbon-tracks.d.ts",
-      "default": "./dist/ribbon-tracks.js"
-    },
     "./ground": {
       "types": "./dist/ground.d.ts",
       "default": "./dist/ground.js"
@@ -220,20 +194,10 @@
       "types": "./dist/scene.d.ts",
       "default": "./dist/scene.js"
     },
-    "./arcade": {
-      "types": "./dist/arcade.d.ts",
-      "default": "./dist/arcade.js"
-    },
     "./board-page": {
       "types": "./dist/board-page.d.ts",
       "default": "./dist/board-page.js"
     },
-    "./ui": {
-      "types": "./dist/ui/board-ui.d.ts",
-      "default": "./dist/ui/board-ui.js"
-    },
-    "./ui/board-ui.css": "./dist/ui/board-ui.css",
-    "./ui/tokens.json": "./dist/ui/tokens.json",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -247,8 +211,8 @@
     "check": "npm run typecheck && npm test && npm run build",
     "size": "node scripts/size.mjs",
     "readme:sizes": "node scripts/readme-sizes.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/camera.mjs && node tests/arcade.mjs && node tests/arcade-hud.mjs && node tests/drag.mjs && node tests/coach.mjs && node tests/timeline.mjs && node tests/touch.mjs && node tests/wheel.mjs && node tests/press.mjs && node tests/css-clock.mjs && node tests/shadow.mjs && node tests/view-canvas.mjs && node tests/layout.mjs && node tests/diorama.mjs && node tests/dice-track.mjs && node tests/water.mjs && node tests/props.mjs && node tests/beam-cards.mjs && node tests/flick.mjs && node tests/terrain-drive.mjs && node tests/drive-drift.mjs && node tests/drive-suspension.mjs && node tests/math-engines.mjs && node tests/view-dom.mjs && node tests/announce.mjs && node tests/rig.mjs && node tests/ribbon.mjs && node tests/ribbon-tracks.mjs && node tests/turntable.mjs && node tests/ground.mjs",
-    "test:webkit": "node tests/webkit-input.mjs && node tests/webkit-pad.mjs && node tests/webkit-touch.mjs && node tests/webkit-gamepad.mjs && MATH_ENGINES=webkit node tests/math-engines.mjs && node tests/webkit-ui.mjs && node tests/webkit-touchlog.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/camera.mjs && node tests/coach.mjs && node tests/timeline.mjs && node tests/touch.mjs && node tests/wheel.mjs && node tests/css-clock.mjs && node tests/view-canvas.mjs && node tests/layout.mjs && node tests/diorama.mjs && node tests/dice-track.mjs && node tests/water.mjs && node tests/beam-cards.mjs && node tests/flick.mjs && node tests/terrain-drive.mjs && node tests/drive-drift.mjs && node tests/drive-suspension.mjs && node tests/math-engines.mjs && node tests/view-dom.mjs && node tests/announce.mjs && node tests/rig.mjs && node tests/ribbon.mjs && node tests/turntable.mjs && node tests/ground.mjs",
+    "test:webkit": "node tests/webkit-input.mjs && node tests/webkit-pad.mjs && node tests/webkit-touch.mjs && node tests/webkit-gamepad.mjs && MATH_ENGINES=webkit node tests/math-engines.mjs && node tests/webkit-touchlog.mjs",
     "test:pack": "node scripts/pack-smoke.mjs",
     "api:check": "node scripts/api-snapshot.mjs check",
     "api:write": "node scripts/api-snapshot.mjs write",

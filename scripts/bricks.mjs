@@ -11,7 +11,9 @@ const mod = (name, file, size = name) => ({ name, src: `src/${file}.ts`, dts: `d
  * The status flags, one per brick, and what earns each. The README's "What's in the box" table, the
  * brick pages and the bricks index read them from here; tests/status.test.mjs checks the evidence
  * below against the repo (the test files exist, a COMPLETE brick names who ships it, the README
- * agrees). The engine as a whole is a 0.x public beta (BETA_LINE).
+ * agrees). The engine as a whole is a 0.x public beta (BETA_LINE). A status is a promise about a
+ * brick in the core; what is in the core at all is CORE_LINE's call (owner, 2026-12-02): a piece that
+ * leaves the core goes in a minor release, with no DEPRECATED release first.
  */
 export const STATUS = {
   complete: { label: "COMPLETE", tone: "go", line: "Done, and always getting smaller and faster.",
@@ -30,15 +32,10 @@ export const STATUS = {
 export const BETA_LINE = "Fizlet 0.x is a public beta: every brick carries a status flag, and a 0.x minor release may change a BETA brick's API (the CHANGELOG says how). COMPLETE bricks keep theirs.";
 
 /**
- * In-house / experimental (owner, 2026-10-31: multiplayer is in-house): bricks that ship in the
- * package (MIT, shipped, no breaking change) and that our games run on, but that aren't offered as
- * a supported service. Every list of bricks (the bricks page, the home page, the README table,
- * llms-full.txt) shows them apart, under this label. The way to run your own room server:
- * /guides/build-your-own-room-server/.
+ * What the core is (owner, 2026-12-02): every page and the README say the same. The core grows when
+ * users ask for a brick, or when a brick needs a generic base.
  */
-export const IN_HOUSE = { ids: ["presence"], label: "In-house / experimental", line: "Used in our games. Not a supported multiplayer service.", guide: "guides/build-your-own-room-server/" };
-/** Is this brick in the in-house group? */
-export const inHouse = (b) => IN_HOUSE.ids.includes(b.id);
+export const CORE_LINE = "The core is generic: bricks any page or game can use. Some pieces moved out of the core in 0.31.0 and are no longer part of it; earlier published versions are unchanged.";
 
 /** One export's flag: its brick's, unless its doc comment carries `@deprecated`, `@experimental` or `@beta`. */
 export const exportStatus = (brick, decl) => decl.tags.find((t) => ["deprecated", "experimental", "beta"].includes(t.name))?.name ?? brick.status;
@@ -50,10 +47,6 @@ export const exportStatus = (brick, decl) => decl.tags.find((t) => ["deprecated"
 export const FAMILIES = [
   { id: "kernel", label: "Kernel", tone: "go" },
   { id: "input", label: "Input", tone: "sys" },
-  { id: "network", label: "Network", tone: "cmd" },
-  // IN_HOUSE's bricks (above): its column, beside Network (presence is the multiplayer brick), with
-  // its line as the note.
-  { id: "inhouse", label: "In-house", tone: "hurt", note: IN_HOUSE.line },
   { id: "motion", label: "Motion", tone: "advance" },
   { id: "render", label: "Render", tone: "attack" },
   { id: "game", label: "Game", tone: "fire" },
@@ -68,7 +61,7 @@ export const FAMILIES = [
 export const DIMS = [
   { id: "2d", label: "2D", sub: "kernel, DOM, CSS, canvas" },
   { id: "3d", label: "3D", sub: "tabletop, on diorama", line: "Software 3D on a 2D canvas you own: diorama draws the scene; the rest furnish it, move it and play on it.",
-    ids: ["diorama", "dice", "track", "water", "props", "beam", "cards", "flick", "terrain", "drive", "rig", "ribbon", "turntable", "ground"] },
+    ids: ["diorama", "dice", "track", "water", "beam", "cards", "flick", "terrain", "drive", "rig", "ribbon", "turntable", "ground"] },
 ];
 /** A brick's block in the table: "3d" or "2d". */
 export const dimOf = (b) => (DIMS[1].ids.includes(b.id) ? "3d" : "2d");
@@ -81,14 +74,18 @@ export const dimOf = (b) => (DIMS[1].ids.includes(b.id) ? "3d" : "2d");
  * - `sym`: its two-letter symbol, lowercase mono like the fzlt mark (fizlet, vowels out: fzlt), for
  *   recognising a brick at a glance. The rule: the name's first letter, then its next consonant
  *   (vowels and a repeat of the first letter skipped: kernel kr, coach ch); on a clash the lower
- *   number keeps it and the later brick takes its next consonant (sound sn, snapshot sh). A name
- *   with no consonant after its first letter keeps its own next letter (ui). fx reads as itself.
+ *   number keeps it and the later brick takes its next consonant (track tr, terrain tn). A name
+ *   with no consonant after its first letter keeps its own next letter. fx reads as itself.
  *   tests/symbols.test.mjs checks every symbol is unique, two letters and follows the rule.
  * - `family`: its column in the table, a FAMILIES id.
- * A brick's second module can stand in the table as its own tile when it carries a `sym` (presence/check:
- * pc): its brick's first letter, then the module's first letter. It shares its brick's number, as
- * "14b", and its family.
+ * A brick's second module can stand in the table as its own tile when it carries a `sym`: its
+ * brick's first letter, then the module's first letter. It shares its brick's number, as "14b", and
+ * its family.
+ * - RETIRED: the number and symbol of each brick that left the core (0.31.0). Neither is given
+ *   again, so no shipped number or symbol moves (the symbol rule still counts them); the table leaves
+ *   them out.
  */
+export const RETIRED = [{ no: 2, sym: "ui" }, { no: 14, sym: "pr" }, { no: 15, sym: "mt" }, { no: 20, sym: "ar" }, { no: 32, sym: "ps" }];
 
 /**
  * The released games, each at its latest tag (github.com/fizlet/<repo>/tags): the `used`
@@ -152,26 +149,17 @@ img.src = spriteURL(def, 0, palettes); // the same pixels as SVG` },
     snippet: `const sfx = sound(e, { cues: { boom: "boom" } });
 e.events.emit("boom"); // in a step; plays after render
 sfx.on = false;        // mute` },
-  { id: "embed", no: 8, sym: "em", family: "page", status: "complete", since: "0.2.0", tests: ["embed.test.mjs", "browser.mjs"], used: [`${GAME.blitz} (the drop-in)`],
+  { id: "embed", no: 8, sym: "em", family: "page", status: "beta", since: "0.2.0", tests: ["embed.test.mjs", "browser.mjs"], used: [`${GAME.blitz} (the drop-in)`], why: "0.31.0 changed `palette`: it now sets any `--name` custom property (hex only) on the host. COMPLETE again once a released game ships on that.",
     tag: "EMBED", role: "fallin", modules: [mod("@fzlt/core/embed", "embed")],
     snippet: `embed(() => import("./game.js").then((m) => m.mount), {
-  name: "blitz", palette: { cmd: "#8573ee" },
+  name: "blitz", palette: { "--accent": "#8573ee" },
   easterEgg: { sequence: "konami" } });` },
   { id: "slot", no: 9, sym: "sl", family: "page", status: "complete", since: "0.3.0", tests: ["slot.test.mjs", "browser.mjs", "page.test.mjs"], used: ["fizlet.com: the home hero, the fizz and the gallery", BF_HERO],
     tag: "SLOT", role: "sys", modules: [mod("@fzlt/core/slot", "slot")] },
   { id: "hud", no: 13, sym: "hd", family: "game", status: "beta", since: "0.3.6", tests: ["hud.test.mjs", "browser.mjs"], used: ["fizlet.com: Before AI: 2015, live (the arcade column's score, combo and best)"], why: API_CHECK,
     tag: "HUD", role: "aim", modules: [mod("@fzlt/core/hud", "hud")] },
-  { id: "match", no: 15, sym: "mt", family: "game", status: "beta", since: "0.4.3", tests: ["match.test.mjs", "browser.mjs"], used: ["@fzlt/core/arcade's skirmish preset (its countdown, pause and result run on it)"], why: API_CHECK,
-    tag: "MATCH", role: "go", modules: [mod("@fzlt/core/match", "match")] },
   { id: "board-page", no: 16, sym: "br", family: "page", status: "complete", since: "0.4.4", tests: ["board-page.test.mjs", "browser.mjs"], used: ["fizlet.com: the gallery"],
     tag: "BOARD PAGE", role: "attack", modules: [mod("@fzlt/core/board-page", "board-page")] },
-  { id: "presence", no: 14, sym: "pr", family: "inhouse", status: "beta", since: "0.4.0", tests: ["presence.test.mjs", "rollback.test.mjs", "api.test.mjs"], used: [`${GAME.blitz} multiplayer (behind an invite code)`], why: "The API is still growing: interpolation and AI players come next.",
-    tag: "PRESENCE", role: "cmd", modules: [mod("@fzlt/core/presence", "presence"), { ...mod("@fzlt/core/presence/check", "presence-check"), sym: "pc" }, mod("@fzlt/core/presence/rollback", "rollback")] },
-  { id: "ui", no: 2, sym: "ui", family: "page", status: "complete", since: "0.1.0", tests: ["ui.test.mjs", "tokens.test.mjs", "browser.mjs"], used: [`every game: ${Object.values(GAME).join(", ")}`, "fizlet.com", "the DOM Battlefield and Battlefield Blitz sites"],
-    tag: "BOARD UI", role: "fire", modules: [mod("@fzlt/core/ui", "ui/board-ui", "@fzlt/core/ui (js)")], sizes: ["@fzlt/core/ui (js)", "@fzlt/core/ui (css)"],
-    snippet: `applyPalette(root, { sys: "#06c4ff" }); // hex only
-press(key, () => fire(), signal); // touch-safe
-launch(startKey, start); // press, invert, shatter` },
   { id: "perf", no: 18, sym: "pf", family: "page", status: "complete", since: "0.7.0", tests: ["perf.test.mjs", "browser.mjs"], used: [`${GAME.battlefield} (the performance switch)`],
     tag: "PERF", role: "sys", modules: [mod("@fzlt/core/perf", "perf")] },
   { id: "rules", no: 17, sym: "rl", family: "game", status: "complete", since: "0.6.0", tests: ["rules.test.mjs"], used: ["DOM Battlefield 1.0.0 (supply drops: drops in src/model.ts, dom-battlefield#11)", "Battlefield Blitz 0.8.0+ (supply crates: drops in src/game.ts, Blitz#4)"],
@@ -247,14 +235,6 @@ w.wake(boat); // bow waves and a trail that follow it
 w.splash(x, z); // a column, spray, a crown of drops, rings: pooled, 0 allocations
 e.add({ step: (_, dt) => w.step(dt) && e.busy(), render: () => d.draw() }); // rests, then settles
 w.height(x, z); // the surface under a surfer, the same on every run` },
-  { id: "props", no: 32, sym: "ps", family: "render", status: "experimental", since: "0.22.0", tests: ["props.test.mjs", "props.mjs"], used: [], why: "New: a starter kit of low-poly models for @fzlt/core/diorama scenes; its API may still change before a game ships on it.",
-    tag: "PROPS", role: "attack", modules: [mod("@fzlt/core/props", "props")],
-    snippet: `import { house, pineTree, car } from "@fzlt/core/props"; // only what you use
-d.cluster("floor", { fixed: 0 }); // what props stand on draws first
-house(d, { id: "home", on: "floor", pos: [2, 0, -1], rot: 0.3 }); // a group root + its parts
-for (let i = 0; i < 5; i++) pineTree(d, { on: "floor", pos: [i * 2 - 4, 0, 3], seed: matchSeed + i }); // same seed, same trees
-car(d, { on: "floor", colors: { paint: "#6db0cf" } }); // any colour by key
-d.root(d.pick(x, y)); // a click on any part → the prop's root (tag "house")` },
   { id: "beam", no: 33, sym: "bm", family: "game", status: "experimental", since: "0.22.0", tests: ["beam.test.mjs", "beam-cards.mjs"], used: [], why: "New, for the Tabletop games on @fzlt/core/diorama; its API may still change before a game ships on it.",
     tag: "BEAM", role: "attack", modules: [mod("@fzlt/core/beam", "beam")],
     snippet: `const b = beam({ grid: { cell: 1, x0: -4, z0: -3 }, bounds: [-4, -3, 4, 3] });
@@ -336,8 +316,8 @@ d.add({ size: [0.4, 0.1, 0.1], pos: [0.2, -0.05, 0], on: "leg:a" }); // the thig
 d.add({ size: [0.42, 0.08, 0.08], pos: [0.21, -0.04, 0], on: "leg:b" }); // the shin
 e.add({ render() { leg.reach(hip[0], hip[1], 0, peg[0], peg[1], 0.15); d.draw(); } }); // the foot on the peg
 ik2(J, ax, ay, bx, by, 0.3, 0.3, -1); // J = [upper angle, lower angle, elbow x, elbow y]` },
-  { id: "ribbon", no: 45, sym: "rb", family: "render", status: "experimental", since: "0.28.0", tests: ["ribbon.test.mjs", "ribbon.mjs", "ribbon-tracks.test.mjs", "ribbon-tracks.mjs"], used: [], why: "New: lifted from Holeshot's road-edge ribbons (the game still carries its own copy until its port); its API may still change before a game ships on it.",
-    tag: "RIBBON", role: "fallin", modules: [mod("@fzlt/core/ribbon", "ribbon"), mod("@fzlt/core/ribbon-tracks", "ribbon-tracks")],
+  { id: "ribbon", no: 45, sym: "rb", family: "render", status: "experimental", since: "0.28.0", tests: ["ribbon.test.mjs", "ribbon.mjs"], used: [], why: "New: lifted from Holeshot's road-edge ribbons (the game still carries its own copy until its port); its API may still change before a game ships on it.",
+    tag: "RIBBON", role: "fallin", modules: [mod("@fzlt/core/ribbon", "ribbon")],
     snippet: `terrainView(d, t, { bands }); // the ground, then the ribbons over it in its cluster
 const r = ribbon(d, t, { step: 0.5, hide: true }); // one decal; nothing to call per frame
 r.band(loop, -1.4, 1.4, "#6d4c3a", true); // the track: closed, 2.8 wide, mitred, draped
@@ -363,13 +343,6 @@ sky.fillRect(0, 0, d.width, horizon(d)); // the sky ends where level ground does
     tag: "MATH", role: "advance", modules: [mod("@fzlt/core/math", "math")],
     snippet: `const a = atan2(ty - y, tx - x); // in a step: the same bits on an iPhone and a desktop
 x += cos(a) * v * dt; y += sin(a) * v * dt;` },
-  { id: "arcade", no: 20, sym: "ar", family: "game", status: "complete", since: "0.11.0", tests: ["arcade.test.mjs", "arcade.mjs", "arcade-game.mjs", "arcade-hud.mjs"], used: ["three released page-arcade card games"],
-    tag: "ARCADE", role: "go", modules: [mod("@fzlt/core/arcade", "arcade")],
-    snippet: `const game = arcade({ id: "my-game", title: "My Game", color: "#06c4ff",
-  hint: "Mouse / WASD · Space fires", css: KIT_CSS, fire: true,
-  readouts: [["Score", "team"], ["Wave"]], colors: ["#06c4ff"],
-  cues: { fire: "fire" }, create: (ctx) => myRules(ctx) }, { root: "main" });
-game.start(); // Escape: Recall` },
   { id: "debug", no: 3, sym: "db", family: "page", status: "complete", since: "0.1.0", tests: ["debug.test.mjs", "browser.mjs"], used: ["fizlet.com: the home demo (guardLayout)"],
     tag: "DEBUG", role: "aim", modules: [mod("@fzlt/core/debug", "debug")],
     snippet: `import { guardLayout } from "@fzlt/core/debug";
@@ -382,10 +355,8 @@ export const brickPath = (b) => `bricks/${b.id}.html`;
 /**
  * ROADMAP bricks: planned, not in the package. [{ name, no, sym, family, phase, purpose, target, needs }]: `target`
  * is the size budget it is planned under (bytes gzip, a goal until measured); `needs` the bricks it
- * builds on. Each phase is a planned phase of site/roadmap.mjs (E9–E16), which lists these under it.
+ * builds on. Each phase is a planned phase of the site's roadmap (E9–E16), which lists these under it.
  */
 export const PLANNED = [
-  { name: "@fzlt/core/snapshot", no: 48, sym: "sh", family: "network", phase: "E12", purpose: "Fixed-capacity state to bytes and deltas, for authoritative rooms and replays.", target: 1536, needs: ["@fzlt/core/presence", "@fzlt/core/actor"] },
-  { name: "@fzlt/core/agent", no: 49, sym: "ag", family: "network", phase: "E12", purpose: "An AI player that joins a room on the same command channel as a person.", target: 1024, needs: ["@fzlt/core/presence", "@fzlt/core/rules"] },
-  { name: "@fzlt/core/music", no: 50, sym: "ms", family: "render", phase: "E15", purpose: "A tiny step sequencer on the kernel clock: patterns and tempo on the sound brick's synth.", target: 1229, needs: ["@fzlt/core/sound"] },
+  { name: "@fzlt/core/music", no: 48, sym: "ms", family: "render", phase: "E15", purpose: "A tiny step sequencer on the kernel clock: patterns and tempo on the sound brick's synth.", target: 1229, needs: ["@fzlt/core/sound"] },
 ];

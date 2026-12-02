@@ -83,10 +83,22 @@ test("the cross-engine vectors: committed digests and exact table (what Chromium
   for (const [f, args, want] of TABLE) assert.equal(bits(m[f](...args)), want, `${f}(${args})`);
 });
 
-test("no builtin transcendental calls: only Math.abs, Math.sqrt and Math.trunc", () => {
+test("no builtin transcendental calls: only Math.abs, Math.sqrt, Math.trunc and Math.imul (hash32)", () => {
   const src = readFileSync(new URL("../src/math.ts", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
   const used = new Set(src.match(/Math\.\w+/g));
-  assert.deepEqual([...used].sort(), ["Math.abs", "Math.sqrt", "Math.trunc"]);
+  assert.deepEqual([...used].sort(), ["Math.abs", "Math.imul", "Math.sqrt", "Math.trunc"]);
+});
+
+test("hash32: FNV-1a (32-bit) over bytes, the reference values; `h` continues a hash", () => {
+  const enc = (s) => new TextEncoder().encode(s);
+  assert.equal(m.hash32(new Uint8Array(0)), 0x811c9dc5);
+  assert.equal(m.hash32(enc("a")), 0xe40c292c);
+  assert.equal(m.hash32(enc("foobar")), 0xbf9cf968);
+  assert.equal(m.hash32(enc("bar"), m.hash32(enc("foo"))), m.hash32(enc("foobar")));
+  const state = new Float64Array([1.5, -2, 3e9]), bytes = new Uint8Array(state.buffer);
+  const h = m.hash32(bytes);
+  state[1] = -2.0000000000000004;
+  assert.notEqual(m.hash32(bytes), h, "one bit of state changes the hash");
 });
 
 test("no allocation: steps of 1,000 calls, small and big angles, make no young GC", async () => {

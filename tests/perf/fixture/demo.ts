@@ -17,12 +17,16 @@ import { controls } from "../../../src/input";
 import { effects } from "../../../src/fx";
 import { sound } from "../../../src/sound";
 import { guardLayout } from "../../../src/debug";
-import { press, slam } from "../../../src/ui/board-ui";
 import { cssClock } from "../../../src/css-clock";
+
+/** A key press: a click (keyboard and touch included), bound to the engine's signal. */
+const press = (el: HTMLElement, fn: () => void, signal: AbortSignal) => el.addEventListener("click", fn, { signal });
+/** Restart the sticker's slam (its CSS animations, if the page has any). */
+const slam = (el: HTMLElement) => el.getAnimations().forEach((a) => (a.currentTime = 0));
 
 const root = document.querySelector<HTMLElement>("[data-demo]");
 if (root) run(root);
-// The roadmap's current phase: its pill pulses (the kit's bui-locked keyframes) three times, then rests.
+// The roadmap's current phase: its pill pulses three times, then rests.
 for (const li of document.querySelectorAll<HTMLElement>('.phase[data-phase="now"]')) cssClock(li, { span: 1.8, fps: 30 });
 
 /** Run the demo on its figure (`[data-demo]`); the gallery mounts it in a slot. Returns its engine. */

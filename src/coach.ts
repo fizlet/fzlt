@@ -1,15 +1,16 @@
 /**
- * @fzlt/core/coach: the hints and tutorial layer the board games share, in three small parts:
+ * @fzlt/core/coach: a hints and tutorial layer for games, in three small parts:
  * - `flag`: a once-only switch kept in localStorage ("tips off", "seen the tour"). Every read and
  *   write is wrapped in try/catch, so a page with storage blocked (private mode, sandboxed iframe,
  *   quota) just reads "not set" and plays on;
  * - `tour`: DOM-free tutorial steps. It counts time on the current step, moves on when the game says
  *   the step is done (`coach:step` on the event ring), then cycles tips every `every` seconds.
  *   `show()` says which card to draw only when it changed, so the DOM is written once per card;
- * - `card`: the Board UI kit card that shows it (count, title, text, an End button) and rings the
- *   control it is about. Its look is DOM Battlefield's coach card, inline on the kit tokens.
- * Defaults are DOM Battlefield Blitz's practice coach (10 steps, then a tip every 6 s), so a port
- * keeps its pace. `tour` steps without allocating; call it from a step like the rest of the game.
+ * - `card`: a plain card that shows it (count, title, text, an End button) and rings the control it
+ *   is about. Its look is inline and reads custom properties with neutral fallbacks (`--coach-bg`,
+ *   `--coach-ink`, `--coach-muted`, `--coach-line`), so a page themes it without a stylesheet.
+ * Defaults: 10 steps, then a tip every 6 s. `tour` steps without allocating; call it from a step like
+ * the rest of the game.
  */
 import type { Engine } from "./kernel/engine";
 
@@ -103,13 +104,16 @@ export interface CardOptions {
   signal?: AbortSignal;
 }
 
-// DOM Battlefield's .bf-coach-card on the kit tokens (dashed system-key border, muted text, key-ink title).
+// The card's look, inline: a dashed border, muted text and an ink title, each from a custom property
+// with a neutral fallback (the page's own colours), so it needs no stylesheet. `display` follows
+// `hidden` inline (none, or grid when shown): no page rule has to make [hidden] win.
 const LOOK =
   "position:absolute;left:50%;top:max(76px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);z-index:40;" +
-  "display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;width:min(520px,calc(100% - 24px));" +
-  "box-sizing:border-box;padding:8px 12px;background:var(--surface);border:2px dashed var(--k-sys);border-radius:8px;" +
-  "color:var(--muted);font:700 11px/1.35 ui-monospace,monospace";
-const RING = "3px dashed var(--k-sys-ink)";
+  "display:none;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;width:min(520px,calc(100% - 24px));" +
+  "box-sizing:border-box;padding:8px 12px;background:var(--coach-bg,Canvas);border:2px dashed var(--coach-line,currentColor);border-radius:8px;" +
+  "color:var(--coach-muted,GrayText);font:700 11px/1.35 ui-monospace,monospace";
+const INK = "color:var(--coach-ink,CanvasText)";
+const RING = "3px dashed var(--coach-line,currentColor)";
 
 /** The coach card, added to `host` (hidden until `show`). */
 export function card(host: HTMLElement, o: CardOptions = {}) {
@@ -119,9 +123,9 @@ export function card(host: HTMLElement, o: CardOptions = {}) {
   el.style.cssText = LOOK;
   el.hidden = true;
   el.innerHTML =
-    '<span style="grid-row:span 2;color:var(--k-sys-ink)"></span><b style="color:var(--k-sys-ink);letter-spacing:2px;font-size:13px"></b>' +
+    '<span style="grid-row:span 2;' + INK + '"></span><b style="' + INK + ';letter-spacing:2px;font-size:13px"></b>' +
     '<small style="grid-column:2;font-size:11px"></small>' +
-    (o.onEnd ? '<button class="bui-arcade bui-attack" type="button" style="grid-row:1/span 2;grid-column:3;min-height:36px;font-size:10px"></button>' : "");
+    (o.onEnd ? '<button type="button" style="grid-row:1/span 2;grid-column:3;min-height:36px;font-size:10px"></button>' : "");
   const [count, title, text] = [el.children[0] as HTMLElement, el.children[1] as HTMLElement, el.children[2] as HTMLElement];
   const end = el.children[3] as HTMLElement | undefined;
   if (end) {
@@ -146,12 +150,12 @@ export function card(host: HTMLElement, o: CardOptions = {}) {
         unring();
         if (target) (was = [target.style.outline, target.style.outlineOffset]), (target.style.outline = RING), (target.style.outlineOffset = "6px"), (ringed = target);
       }
-      el.hidden = false;
+      if (el.hidden) (el.hidden = false), (el.style.display = "grid");
     },
     /** Hide the card; the ringed control gets its own outline back. */
     hide() {
       unring();
-      el.hidden = true;
+      if (!el.hidden) (el.hidden = true), (el.style.display = "none");
     },
     /** Hide the card and take it off the page (runs when `signal` aborts). */
     remove() {

@@ -1,6 +1,48 @@
 # Changelog
 
-## Unreleased
+## 0.31.0
+
+The core is generic: bricks any page or game can use. Some pieces moved out of the core in 0.31.0 and
+are no longer part of it; earlier published versions are unchanged (0.x: a minor release may break,
+and the pieces below go without a deprecation release). The core grows when users ask for a brick,
+or when a brick needs a generic base.
+
+### Removed
+
+- `@fzlt/core/presence`, `@fzlt/core/presence/check` and `@fzlt/core/presence/rollback` (the
+  multiplayer bricks), and `@fzlt/core/match`.
+- `@fzlt/core/arcade`, with `arcadeHud` and `skirmishHud`.
+- `@fzlt/core/ui` (Board UI), with `@fzlt/core/ui/board-ui.css` and `@fzlt/core/ui/tokens.json`. The
+  package ships no stylesheet now: `sideEffects` is `false`.
+- `@fzlt/core/props` and `@fzlt/core/ribbon-tracks` (`@fzlt/core/ribbon` stays, unchanged).
+- From the roadmap: the planned `@fzlt/core/snapshot` and `@fzlt/core/agent`. `@fzlt/core/music` is now no. 48. The
+  numbers and symbols of the bricks that left are retired (`RETIRED` in `scripts/bricks.mjs`): no
+  shipped brick's number or symbol moves.
+
+### Changed
+
+- **`@fzlt/core/math`: `hash32(bytes, h)`** (FNV-1a over a byte view of a sim's state; it was
+  presence's) is exported here, so it stays public. Integer maths: the same hash on every engine.
+  It tree-shakes; math is 1,811 B gz with it (+65 B; budget 1,792 → 1,824). `@fzlt/core/steer`
+  re-exports math, so its API snapshot gains `hash32` (an addition, nothing else changes).
+- **`@fzlt/core/embed`: `palette` sets CSS custom properties** by name on the game's host:
+  `{ "--accent": "#8573ee" }`. Hex colours only, and a name must be `--name`; anything else is
+  ignored, as before (no CSS injection). It no longer maps role keys (`sys`, `cmd`…) onto a kit's
+  variables: write the property names you use. The `Palette` type is this map now. A breaking change,
+  so embed is BETA again (COMPLETE once a released game ships on it). 1,797 B gz (−243 B).
+- **`@fzlt/core/coach`: `card()`'s look needs no stylesheet.** It is inline and reads
+  `--coach-bg`, `--coach-ink`, `--coach-muted` and `--coach-line`, each with a neutral fallback (the
+  page's own colours); its End button has no kit classes; its inline `display` follows `hidden`. Same
+  API. 1,231 B gz (+11 B).
+- **`@fzlt/core/pad` contains its own root** (`contain: layout style`, inline: contract rule 8 no
+  longer leans on a stylesheet). It ships no CSS: the look is the page's, on the pad's classes, which
+  are unchanged.
+- `@fzlt/core/board-page`, `@fzlt/core/hud` and `@fzlt/core/touch`: docs only (no kit named). The
+  browser tests use a page's own touch and pad CSS (`tests/fixtures/`).
+- API snapshots: in a release PR (package.json's version moves since the base), `npm run api:check
+  -- --base` also reads the new version's section, so a change and its release can land as one PR.
+- Sizes: the package packs to 340,606 B (was 404,157 B; unpacked 988,792 B, was 1,197,813 B), 110
+  files (was 140), before this entry.
 
 - **Fix: `@fzlt/core/fx` let in a finite number too large for its 32-bit fields, and stored it as
   Infinity.** The pool's fields are 32-bit floats, and the check for a finite number looked at the

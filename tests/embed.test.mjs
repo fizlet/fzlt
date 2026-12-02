@@ -21,15 +21,17 @@ test("embed: no easter egg opens now; the host carries the ignore and host marks
   const page = installPage();
   try {
     const g = game();
-    const em = embed(() => g.mount, { name: "mygame", palette: { sys: "#39ffb0", fire: "red;}body{x:y", nope: "#fff" } });
+    const em = embed(() => g.mount, { name: "mygame", palette: { "--accent": "#39ffb0", "--fire": "red;}body{x:y", nope: "#fff", "--x;}body{y": "#fff" } });
     await settle();
     assert.equal(g.mounts.length, 1);
     const host = g.mounts[0].host;
     assert.equal(host.parentNode, page.doc.body);
     assert.equal(host.getAttribute("data-mygame-ignore"), "");
     assert.equal(host.getAttribute("data-fizlet-host"), "mygame");
-    assert.equal(host.style.getPropertyValue("--k-sys"), "#39ffb0");
-    assert.equal(host.style.getPropertyValue("--k-fire"), "", "a colour that isn't a hex value never reaches the page");
+    assert.equal(host.style.getPropertyValue("--accent"), "#39ffb0");
+    assert.equal(host.style.getPropertyValue("--fire"), "", "a colour that isn't a hex value never reaches the page");
+    assert.equal(host.style.getPropertyValue("nope"), "", "a name that is not --name is ignored");
+    assert.equal(host.style.getPropertyValue("--x;}body{y"), "", "nor a name with anything but word characters and dashes");
     assert.equal(em.opened, true);
     assert.equal(toggleOf(page.doc).textContent, "✕ CLOSE");
     em.destroy();

@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 /** The files whose examples are tested. */
-export const DOCS = ["README.md", "src/ui/BOARD-UI.md", "src/ACTORS.md"];
+export const DOCS = ["README.md", "src/ACTORS.md"];
 
 /**
  * Names an example may use without defining, with the type the typecheck gives them (the browser
@@ -58,7 +58,7 @@ export function extract(file, text = readFileSync(file, "utf8")) {
   return out;
 }
 
-/** A doc beside the source imports by relative path ("./board-ui"): point it at the file itself. */
+/** A doc beside the source imports by relative path ("./actor"): point it at the file itself. */
 function rebase(file, code) {
   return code.replace(/(from\s+|import\s+|import\()(["'])(\.\.?\/[^"']+)\2/g, (_, pre, q, spec) => {
     if (/^\.\.?\/[\w-]+-scene\.js$/.test(spec)) return `${pre}${q}${spec}${q}`; // the example's own module

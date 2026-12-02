@@ -1,9 +1,9 @@
 // @fzlt/core/touch (lockTouch) in WebKit and Chromium (tests/engines.mjs, BROWSERS), on a 390 x 844
-// touch phone with the Board UI kit CSS. WebKit has no CDP touch and no Touch constructor, so the
+// touch phone with a page's touch CSS (tests/fixtures/touch.css). WebKit has no CDP touch and no Touch constructor, so the
 // gestures are events dispatched on the surfaces: iOS's `gesturestart` / `gesturechange` (its pinch)
 // and a two-finger `touchmove` are cancelled on a slot and a game host, never on the page's copy; a
 // one-finger touch is never cancelled (taps, drags and the page's scroll stay); release() hands
-// everything back. The kit's touch-action rules resolve the same in both engines, a real tap on a
+// everything back. The page's touch-action rules resolve the same in both engines, a real tap on a
 // surface still lands, and the page stays 390 wide and scrolls.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { build } from "esbuild";
 import { eachEngine, PHONE } from "./engines.mjs";
 
 const js = (await build({ entryPoints: ["src/touch.ts"], bundle: true, format: "iife", globalName: "touch", write: false, logLevel: "silent" })).outputFiles[0].text;
-const CSS = readFileSync("src/ui/board-ui.css", "utf8");
+const CSS = readFileSync("tests/fixtures/touch.css", "utf8");
 
 const PAGE = `<!doctype html><html class="bui"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>${CSS}</style><style>body{margin:0;font:16px/1.5 sans-serif}p{margin:16px}.slot{position:relative;display:block;margin:16px;height:300px;background:#123}

@@ -1,6 +1,6 @@
 // P2 fuzz: seeded random calls against the public API: the kernel (createEngine, Pool, EventRing,
 // seeded, Ledger, the engine's lifecycle) and the DOM-free bricks (fx, steer, rules, collide, grid,
-// perf, presence), plus camera and timeline on the stub page.
+// perf), plus camera and timeline on the stub page.
 //   npm run test:stress -- fuzz [--seed 1] [--runs 10000] [--ops 12] [--only <run>] [--fixed] [--self-test]
 // Every run builds a fresh stub page and engine, makes some bricks, then makes `--ops` random calls.
 // Each argument is a documented value (in the range the API's docs and types give) or a hostile one:
@@ -38,7 +38,6 @@ const GR = await import("../../src/grid.ts");
 const CA = await import("../../src/camera.ts");
 const TL = await import("../../src/timeline.ts");
 const PF = await import("../../src/perf.ts");
-const PR = await import("../../src/presence.ts");
 
 const HOSTILE = [NaN, Infinity, -Infinity, -1, -1e9, 1e9, 2 ** 53, 1e308, -0, 0, 0.5, "5", "abc", "", null, undefined, {}, true];
 const label = (v) => (typeof v === "number" ? (Number.isNaN(v) ? "NaN" : Object.is(v, -0) ? "-0" : !isFinite(v) ? String(v) : Math.abs(v) >= 1e9 ? "huge" : v < 0 ? "negative" : v % 1 ? "fraction" : v === 0 ? "0" : "int") : v === null ? "null" : Array.isArray(v) ? "array" : typeof v);
@@ -53,10 +52,6 @@ const KINDS = {
   idx: { gen: (r) => (r() * 8) | 0, ok: (v) => Number.isInteger(v) && v >= 0 && v < 8 },
   stick: { gen: (r) => r() * 2 - 1, ok: (v) => typeof v === "number" && v >= -1 && v <= 1 },
   busy: { gen: (r) => (r() < 0.2 ? undefined : r() * 5), ok: (v) => v === undefined || Number.isNaN(v) || (typeof v === "number" && v >= 0 && isFinite(v)) },
-  seat: { gen: (r) => (r() * 2) | 0, ok: (v) => v === 0 || v === 1 },
-  players: { gen: (r) => 2 + ((r() * 7) | 0), ok: (v) => Number.isInteger(v) && v >= 2 && v <= 32 },
-  delay: { gen: (r) => (r() * 8) | 0, ok: (v) => Number.isInteger(v) && v >= 0 && v <= 7 },
-  cap16: { gen: (r) => 16 + ((r() * 48) | 0), ok: (v) => Number.isInteger(v) && v >= 16 && v <= 1e5 },
   zoom: { gen: (r) => 1 + r() * 3, ok: (v) => typeof v === "number" && v >= 1 && v <= 4 },
 };
 const val = (kind, r, hostile) => (hostile ? HOSTILE[(r() * HOSTILE.length) | 0] : KINDS[kind].gen(r));
@@ -93,13 +88,6 @@ const MAKE = {
     const arr = new Float64Array(2);
     const tl = TL.timeline(w.e, { motion: true }).to(arr, { 0: [0, 10] }, { dur: 0.3 }).to(w.page.wrap, { opacity: ["0.2", "1"] }, { dur: 0.3 });
     return { tl, arr };
-  },
-  presence: (w) => {
-    const link = PR.memory({ peers: 2, latency: 1, seed: 1 }), sim = new Uint32Array(2);
-    const p = PR.presence(w.e, { transport: link.ends[0], slot: 0, players: 2, input: () => 1, step: (_, i) => (sim[0] += i[0]), hash: () => sim[0] });
-    // The other seat echoes inputs so lockstep keeps moving.
-    link.ends[1].listen((d) => d[0] === PR.INPUT && ((w.echo ??= new Uint8Array(12)).set(d), (w.echo[1] = 1), link.ends[1].send(w.echo)));
-    return { p, link, sim };
   },
   ledger: () => ({}),
 };
@@ -194,17 +182,6 @@ const OPS = [
   // perf
   { name: "new FrameRing(cap)", args: ["int"], call: (w, [cap]) => (w.b.ring = { fr: new PF.FrameRing(cap) }) },
   { name: "frameRing.push(ms)", args: ["pos"], need: "ring", call: (w, [ms], b) => b.fr.push(ms) },
-  // presence
-  { name: "memory({peers,latency,jitter,cap})", args: ["int", "idx", "idx", "int"], call: (w, [peers, latency, jitter, cap]) => {
-    const m = PR.memory({ peers: Math.min(peers, 8), latency, jitter, cap });
-    const msg = new Uint8Array(12);
-    for (let i = 0; i < 40; i++) m.ends[0]?.send(msg), m.tick();
-    w.b.mem = { m, cap };
-  } },
-  { name: "presence({slot,players,delay,cap})", args: ["seat", "players", "delay", "cap16"], crashArg: 3, call: (w, [slot, players, delay, cap]) => {
-    const link = PR.memory({ peers: 2 });
-    PR.presence(w.e, { transport: link.ends[0], slot, players, delay, cap, input: () => 0, step() {} });
-  } },
   // camera, timeline (stub page)
   { name: "camera({ease,min,max})", args: ["pos", "zoom", "zoom"], call: (w, [ease, min, max]) => (w.b.camera = { cam: CA.camera(w.e, w.page.stage, { ease, min, max, motion: true }) }) },
   { name: "camera.to(x,y,zoom,px,py)", args: ["coord", "coord", "zoom", "coord", "coord"], need: "camera", call: (w, a, b) => b.cam.to(...a) },
@@ -225,7 +202,7 @@ const FIXTURE = [
 ];
 MAKE.fixture = () => ({ s: new Float64Array(1) });
 
-const CLEAR = /^(fizlet|Grid|effects|presence|timeline|camera|steer|rules|Board|board|perf|seeded|pool|events)\b/;
+const CLEAR = /^(fizlet|Grid|effects|timeline|camera|steer|rules|Board|board|perf|seeded|pool|events)\b/;
 const isClear = (err) => err instanceof Error && CLEAR.test(err.message);
 
 /** Every slot a run can see: the engine, then each brick made so far. */
@@ -247,7 +224,6 @@ function scanWorld(w) {
 function overCap(w) {
   const b = w.b, out = [];
   if (b.drops && !(b.drops.dr.count <= b.drops.dr.x.length)) out.push(["drops.count", b.drops.dr.count, b.drops.dr.x.length]);
-  if (b.mem && !(b.mem.m.queued <= (b.mem.cap ?? 1024))) out.push(["memory.queued", b.mem.m.queued, b.mem.cap]);
   if (b.fx && !(b.fx.fx.live <= b.fx.fx.raw.cap)) out.push(["fx.live", b.fx.fx.live, b.fx.fx.raw.cap]);
   if (b.pool && !(b.pool.p.size <= b.pool.p.cap)) out.push(["pool.size", b.pool.p.size, b.pool.p.cap]);
   if (b.waves && !(b.waves.wv.limit >= 1)) out.push(["waves.limit", b.waves.wv.limit, ">= 1"]);
@@ -255,7 +231,7 @@ function overCap(w) {
 }
 
 const TIMES = new Map();
-const CTOR = /^(new |createEngine|effects|steer\(|waves\(|drops\(|score\(|memory|presence|camera\(|timeline\(|engine\.pool)/;
+const CTOR = /^(new |createEngine|effects|steer\(|waves\(|drops\(|score\(|camera\(|timeline\(|engine\.pool)/;
 export async function fuzzRun(seed, run, nOps, ops, trace = false) {
   const r = prng((seed * 2654435761 + run * 40503) >>> 0);
   const realRandom = Math.random;

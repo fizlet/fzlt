@@ -1,0 +1,49 @@
+/* A page's layout for @fzlt/core/pad's classes, for the browser tests (the package ships no CSS):
+   the pad along the board's bottom edge, a 128 px stick with its knob, a 3 x 3 d-pad, round keys
+   (the primary one bigger). Sizes only; the look is a page's own. */
+.bui-pad {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 12;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 0 14px 14px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bui-pad[data-hand="left"] { flex-direction: row-reverse; }
+.bui-pad-move, .bui-pad-keys { display: flex; align-items: flex-end; gap: 10px; }
+.bui-pad-keys { flex-flow: row-reverse wrap-reverse; max-width: 240px; }
+.bui-pad[data-hand="left"] .bui-pad-keys { flex-direction: row; }
+.bui-pad :is(.bui-stick, .bui-dpad, button) { pointer-events: auto; touch-action: none; }
+.bui-pad .bui-arcade {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 2.5px solid;
+  border-radius: 50%;
+}
+.bui-pad .bui-arcade svg { width: 24px; height: 24px; pointer-events: none; }
+.bui-pad kbd { position: absolute; left: -6px; top: -6px; }
+.bui-pad .bui-primary { width: 96px; height: 96px; }
+.bui-stick { position: relative; width: 128px; height: 128px; border: 2.5px solid; border-radius: 50%; }
+.bui-knob { position: absolute; inset: 31%; border-radius: 50%; background: currentColor; transition: translate 160ms; pointer-events: none; }
+.bui-stick.down .bui-knob { transition: none; }
+.bui-dpad { display: grid; grid-template: repeat(3, 44px) / repeat(3, 44px); gap: 4px; }
+.bui-pad .bui-dpad .bui-arcade { width: auto; height: auto; border-radius: 10px; }
+.bui-dpad [data-d="0"] { grid-area: 1 / 2; }
+.bui-dpad [data-d="1"] { grid-area: 3 / 2; }
+.bui-dpad [data-d="2"] { grid-area: 2 / 1; }
+.bui-dpad [data-d="3"] { grid-area: 2 / 3; }
+.bui-pad-move > [data-d="2"] { order: -1; }
+@media (prefers-reduced-motion: reduce) {
+  .bui-pad * { transition: none !important; }
+}

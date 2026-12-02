@@ -51,3 +51,4 @@ export declare const cos: (x: number) => number;
 export declare const atan: (x: number) => number;
 export declare const atan2: (y: number, x: number) => number;
 export declare const hypot: (dx: number, dy: number) => number;
+export declare function hash32(bytes: Uint8Array, h?: number): number;
