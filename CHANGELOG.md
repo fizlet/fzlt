@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **One address**: https://fzlt.dev, and the docs at https://fzlt.dev/docs/. The README, `package.json` and
+  `npx @fzlt/core` lead there.
 - **The project is called fzlt, always lowercase.** It began as Fizlet; the README says how, in one
   paragraph. Nothing you import, load or write in your page has changed its name: `@fzlt/core` and its
   subpaths, `fizlet.js` and `window.fizlet`, the `data-fizlet-*` attributes, the `.fizlet-coach` and

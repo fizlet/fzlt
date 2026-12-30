@@ -22,9 +22,10 @@ public documentation (see "Comments in the package" below).
 
 ## Where the rest lives
 
-- **fizlet.com**: the website, on Astro, in its own private repository (named fizlet-site). The
-  gallery, contest, demos, recipes, guides and the brick pages all live there.
-- **docs.fzlt.dev**: the docs (each brick's guide and full API, generated from this package's
+- **fzlt.dev**: the website, on Astro, in its own private repository (named fizlet-site). The
+  gallery, contest, demos, recipes, guides and the brick pages all live there. fizlet.com, its first
+  address, forwards every page.
+- **fzlt.dev/docs**: the docs (each brick's guide and full API, generated from this package's
   source and declarations). `package.json` `homepage` points here, and so does `npx @fzlt/core`.
 - **The games**: each in its own repository. Each one depends on a published `@fzlt/core`.
 

@@ -1,14 +1,14 @@
 {
   "name": "@fzlt/core",
   "version": "0.31.0",
-  "description": "fzlt™: micro animation and game engine for the DOM, by Chris Cooley. One loop, bounded everything, the page always comes back.",
+  "description": "fzlt™: animation and game engine, DOM first, by Chris Cooley. One loop, bounded everything, the page always comes back.",
   "license": "MIT",
   "author": "Chris Cooley",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fizlet/fzlt.git"
   },
-  "homepage": "https://docs.fzlt.dev",
+  "homepage": "https://fzlt.dev/docs/",
   "type": "module",
   "sideEffects": false,
   "bin": {
