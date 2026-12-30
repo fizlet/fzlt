@@ -22,7 +22,7 @@ if (args.includes("--help") || args.includes("-h")) {
 } else {
   const n = (x) => x.toLocaleString("en-US");
   const lines = [
-    "Fizlet™ (fzlt™) · the bricks for dom animation and games · by Chris Cooley",
+    "fzlt™ · the bricks for dom animation and games · by Chris Cooley",
     `version  ${pkg.version}`,
     `install  ${INSTALL}`,
     `home     ${HOME}`,

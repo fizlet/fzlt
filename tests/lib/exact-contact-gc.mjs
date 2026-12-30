@@ -1,4 +1,4 @@
-// The exact pass over a contact like a figure's hands resting on a desk top (fizlet.com's day loop):
+// The exact pass over a contact like a figure's hands resting on a desk top (the website's day loop):
 // boxes sunk a little into a slab, so the slab is cut into pieces every frame, and on the slab what is
 // painted after it (a point pool with its own painter, a plain dot, a decal, the hands' blob shadows),
 // painted again inside each piece. Warm up, then count young-generation GCs over FRAMES draws in one

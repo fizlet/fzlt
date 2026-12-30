@@ -184,7 +184,7 @@ async function padTest() {
   await ctx.close();
 }
 
-/** Contract rule 8: CSS containment on every root Fizlet owns, measured on a real board. Each
+/** Contract rule 8: CSS containment on every root fzlt owns, measured on a real board. Each
  *  contained root lays out exactly as it did without containment (every box inside it, to the
  *  pixel), host boxes get none, and Recall still gives the page back byte for byte. */
 async function containTest() {
@@ -235,7 +235,7 @@ async function containTest() {
   assert.deepEqual(out.contain, {
     pad: "layout style",
     board: "none", hud: "none", feed: "none", text: "none", body: "none", html: "none",
-  }, "every root Fizlet owns is contained; host boxes are not");
+  }, "every root fzlt owns is contained; host boxes are not");
   assert.deepEqual(out.still, { pad: true }, "containment moves and resizes nothing");
   assert.equal(out.shown, "3", "the hud still writes into the host's markup");
   assert.equal(out.back, true, "Recall restores the page exactly with containment on");
@@ -1471,7 +1471,7 @@ ${fig("home#hero", "Sparks over the logo")}${box("home#box", "Sparks in a box")}
   await containTest();
   console.log("Browser: CSS containment on every owned root (pad; slot stage strict), nothing moves, Recall exact passed.");
 } catch (e) {
-  console.error(`::error title=Fizlet browser test (${where})::${e.message}`);
+  console.error(`::error title=fzlt browser test (${where})::${e.message}`);
   throw e;
 } finally {
   await browser.close();

@@ -2,7 +2,7 @@
 
 A migration note for E11 (`@fzlt/core/actor`, `@fzlt/core/aim`, `@fzlt/core/view-dom`). The port comes later,
 in the game's own repo. This note says what moves, in what order, and what has to stay the same.
-Line numbers are from `fizlet/battlefield` at `d28afe5`, the 1.0 engine cut on Fizlet
+Line numbers are from `fizlet/battlefield` at `d28afe5`, the 1.0 engine cut on fzlt
 0.20.0 (vendored at `vendor/fizlet`).
 
 ## Why this game first
@@ -13,7 +13,7 @@ Line numbers are from `fizlet/battlefield` at `d28afe5`, the 1.0 engine cut on F
   `view-dom` has nothing to do there.
 - It has seeded replays (`tests/replay.test.mjs`, `tests/model.test.mjs`) and a zero-GC test
   (`tests/zero-gc.test.mjs`) to catch a port that changes the battle.
-- It is on Fizlet 0.20.0 already, and `scripts/size.mjs` sets its budget (73,000 B gzip), so the
+- It is on fzlt 0.20.0 already, and `scripts/size.mjs` sets its budget (73,000 B gzip), so the
   size ledger can show the change.
 
 ## What it does today

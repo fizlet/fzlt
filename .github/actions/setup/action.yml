@@ -1,7 +1,7 @@
 # Node 24 + npm ci (npm cache from setup-node), and with `browser: true` Playwright's Chromium: the
 # browser download is cached per Playwright version (~/.cache/ms-playwright); the system packages
 # (--with-deps) are installed every time, as the runner image does not keep them.
-name: Fizlet setup
+name: fzlt setup
 description: Node 24, npm ci, optionally Playwright Chromium (cached)
 inputs:
   browser:

@@ -1,4 +1,4 @@
-// fizlet/view-dom (Node, on a tiny fake DOM that counts writes): one pooled node per row, change-only
+// @fzlt/core/view-dom (Node, on a tiny fake DOM that counts writes): one pooled node per row, change-only
 // writes, a still board writes nothing and settles, deaths hide or linger (not with reduced motion),
 // a reborn row takes its node back, and a still board's frames allocate nothing. The real DOM
 // (Recall byte for byte, settle at 0 frames, reduced motion) is in tests/view-dom.mjs.

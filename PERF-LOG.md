@@ -1,6 +1,6 @@
 # Perf log
 
-Every performance win in Fizlet, one line each, measured before and after. Newest first.
+Every performance win in fzlt, one line each, measured before and after. Newest first.
 Generated from `tests/perf/wins.json` by `node scripts/perf-log.mjs --write`; do not edit by hand.
 
 | Version | Win | Measured | Before → after | How | Test | PR |

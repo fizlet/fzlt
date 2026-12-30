@@ -1,5 +1,5 @@
 /**
- * The perf fixture: fizlet.com's home-page demo, built with Fizlet itself (bundled from src/).
+ * The perf fixture: the website's home-page demo, built with fzlt itself (bundled from src/).
  * A small "page" whose letters and words are real elements: a click drops an fx blast and a shock
  * wave that knocks them around; Recall (engine.ledger.restore(), the call destroy() makes) puts the
  * page back exactly. It keeps the contract it shows off:

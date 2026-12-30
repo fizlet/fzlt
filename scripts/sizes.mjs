@@ -113,7 +113,7 @@ export const BUDGETS = [
   // 2,442 B with that repaint in a function of its own (the site's day loop: 0 young GCs, was 7).
   // Budget 2,048 → 2,448 by those needs (owner, 0.29.0). 2,658 B (+216 B) with the part's paints
   // painted by the pass itself (callbacks, blob shadows, dots), never by the diorama's paint loop
-  // entered again: fizlet.com's day loop 115 → 29 B allocated a frame, 0 young GCs over 20,000 frames
+  // entered again: the website's day loop 115 → 29 B allocated a frame, 0 young GCs over 20,000 frames
   // (was 2 in most processes). Budget 2,448 → 2,688 by that need, pending the owner's call.
   ["@fzlt/core/diorama-exact", "src/diorama-exact.ts", 2688],
   // Seeded dice for tabletop games (diorama is a type-only import; steer's exact hypot): 4,264 B gz

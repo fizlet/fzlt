@@ -298,7 +298,7 @@ export function effects(o: FxOptions = {}) {
           }
           case WORD:
             ctx.globalAlpha = Math.min(1, k * 2);
-            // One font string per pixel size, built once and kept (fizlet#209: a new string per
+            // One font string per pixel size, built once and kept (#209: a new string per
             // word per frame was most of a page's allocation). The canvas skips an unchanged font.
             ctx.font = FONT[z = Math.round(s * (1 + (1 - k) * 0.3))] ??= `900 ${z}px ui-monospace, SFMono-Regular, monospace`;
             ctx.textAlign = "center";

@@ -1,4 +1,4 @@
-// fizlet/aim (Node, headless): lead meets the target (checked by flying the shot), cones are
+// @fzlt/core/aim (Node, headless): lead meets the target (checked by flying the shot), cones are
 // Blitz's fire check, sight is grid's line of sight, pick takes the nearest foe it may shoot, and
 // none of it allocates per step.
 import test from "node:test";

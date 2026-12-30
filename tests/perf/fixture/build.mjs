@@ -1,4 +1,4 @@
-// The perf fixture: fizlet.com's home-page demo ("Blast it. Recall it.") on a page of its own, so
+// The perf fixture: the website's home-page demo ("Blast it. Recall it.") on a page of its own, so
 // `npm run perf` and `npm run test:alloc` measure the package without the website. The figure is
 // the home page's markup (its playFigure()), the script is its demo.ts on src/, and the styles are
 // the demo's block of the site's stylesheet (the package ships no CSS since 0.31.0). buildFixture(out) writes
@@ -38,7 +38,7 @@ const figure = `<figure class="demo panel lit" data-demo aria-label="Live demo: 
         ${stat("frames", "FRAMES", 0)}${stat("steps", "STEPS", 0)}${stat("dropped", "DROPPED", 0)}${stat("ms", "FRAME MS", "0.00")}
         ${stat("waves", "WAVES", "0/8")}${stat("particles", "PARTICLES", "0/420")}${stat("ledger", "LEDGER", 0)}${stat("layout", "LAYOUT IN STEP", 0)}
       </dl>
-      <figcaption class="bui-label"><b>LIVE</b> · fizlet + input + fx + sound + debug, running this board</figcaption>
+      <figcaption class="bui-label"><b>LIVE</b> · fzlt + input + fx + sound + debug, running this board</figcaption>
     </figure>`;
 
 /** Build the fixture into `out` (served at /fizlet/). */
@@ -49,7 +49,7 @@ export async function buildFixture(out = "perf-dist") {
   writeFileSync(join(dir, "demo.css"), readFileSync(here("./demo.css")));
   writeFileSync(join(dir, "index.html"), `<!doctype html>
 <html class="bui" data-theme="dark" lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fizlet perf fixture</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>fzlt perf fixture</title>
 <link rel="stylesheet" href="demo.css"></head>
 <body><main class="wrap" style="padding-block:40px">${figure}</main>
 <script type="module" src="demo.js"></script></body>

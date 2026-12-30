@@ -15,8 +15,8 @@ export function loadWins(file = "tests/perf/wins.json") {
     if (typeof w.before !== "number" || typeof w.after !== "number") throw new Error(`wins[${i}]: before and after must be measured numbers`);
     if (w.before === w.after) throw new Error(`wins[${i}]: before equals after, not a win`);
     if (!Number.isInteger(w.pr) || w.pr < 1) throw new Error(`wins[${i}]: pr must be a PR number`);
-    // A Fizlet version, or "Unreleased" for a win merged since the last release. A win on a site
-    // that runs Fizlet (a game's hero) names its repo, and its version is that repo's.
+    // A fzlt version, or "Unreleased" for a win merged since the last release. A win on a site
+    // that runs fzlt (a game's hero) names its repo, and its version is that repo's.
     if (!/^(\d+\.\d+\.\d+|Unreleased)$/.test(w.version)) throw new Error(`wins[${i}]: version ${w.version}`);
     if (w.repo !== undefined && !/^[\w.-]+\/[\w.-]+$/.test(w.repo)) throw new Error(`wins[${i}]: repo ${w.repo} is not owner/name`);
     if (/\|/.test(w.win + w.metric + w.how + w.test)) throw new Error(`wins[${i}]: no "|" in text (it is a table cell)`);
@@ -31,7 +31,7 @@ export function render(wins) {
   return [
     "# Perf log",
     "",
-    "Every performance win in Fizlet, one line each, measured before and after. Newest first.",
+    "Every performance win in fzlt, one line each, measured before and after. Newest first.",
     "Generated from `tests/perf/wins.json` by `node scripts/perf-log.mjs --write`; do not edit by hand.",
     "",
     "| Version | Win | Measured | Before → after | How | Test | PR |",

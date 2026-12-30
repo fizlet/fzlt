@@ -59,7 +59,7 @@ export interface BoardTarget {
 /** One Text node: our last value of it; per glyph offset, length, state (0, 1 binary, 2 erase, 3 "0", 4 "1"), range, letter. */
 type Rec = [node: Text, value: string, off: number[], len: number[], state: number[], ranges: (Range | undefined)[], chars: string[]];
 
-/** Never a target or food: fields, editable, live regions, dialogs, opted out, a Fizlet host. */
+/** Never a target or food: fields, editable, live regions, dialogs, opted out, a fzlt host. */
 const SKIP = "input,textarea,select,[contenteditable],[aria-live],dialog,[role=dialog],[data-fizlet-ignore],[data-fizlet-host]";
 /** Never food either: controls, links, code, scripts. */
 const NOT_TEXT = ",option,button,a,script,style,noscript,pre,code";
@@ -104,7 +104,7 @@ export function boardPage(e: Engine, o: BoardPageOptions = {}) {
     win.CSS.highlights.set(name, hl);
   }
 
-  // Ours: the engine's root, or any Fizlet host on the page (a game's in-page art). Its mutations
+  // Ours: the engine's root, or any fzlt host on the page (a game's in-page art). Its mutations
   // never make the board rescan, and its text is never terrain.
   const mine = (node: Node) => !!host?.contains(node) || !!(node.nodeType === 1 ? (node as Element) : node.parentElement)?.closest("[data-fizlet-host]");
   const drop = (r: Rec) => (byNode.delete(r[0]), r[5].forEach((g) => g && (hl as Highlight).delete(g)));

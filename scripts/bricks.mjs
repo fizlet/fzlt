@@ -29,7 +29,7 @@ export const STATUS = {
 };
 
 /** The one line for the whole engine: every page and the README say the same. */
-export const BETA_LINE = "Fizlet 0.x is a public beta: every brick carries a status flag, and a 0.x minor release may change a BETA brick's API (the CHANGELOG says how). COMPLETE bricks keep theirs.";
+export const BETA_LINE = "fzlt 0.x is a public beta: every brick carries a status flag, and a 0.x minor release may change a BETA brick's API (the CHANGELOG says how). COMPLETE bricks keep theirs.";
 
 /**
  * What the core is (owner, 2026-12-02): every page and the README say the same. The core grows when
@@ -71,7 +71,7 @@ export const dimOf = (b) => (DIMS[1].ids.includes(b.id) ? "3d" : "2d");
  * - `no`: its number. The kernel is 1; shipped bricks in the order they shipped (`since`, then this
  *   list), planned ones after, in roadmap order. A shipped brick's number never moves; planned
  *   numbers shift up by one when a new brick ships ahead of them (owner, 2026-11-13).
- * - `sym`: its two-letter symbol, lowercase mono like the fzlt mark (fizlet, vowels out: fzlt), for
+ * - `sym`: its two-letter symbol, lowercase mono like the name fzlt, for
  *   recognising a brick at a glance. The rule: the name's first letter, then its next consonant
  *   (vowels and a repeat of the first letter skipped: kernel kr, coach ch); on a clash the lower
  *   number keeps it and the later brick takes its next consonant (track tr, terrain tn). A name
@@ -96,6 +96,8 @@ const GAME = {
   battlefield: "DOM Battlefield 1.0.3", blitz: "Battlefield Blitz 1.0.1", crossfire: "DOM Crossfire",
   dune: "Dune Hop", salvo: "Salvo Bay", holeshot: "Holeshot", orbiters: "Orbiters", city: "CitySmash",
 };
+/** The website's address, once: the `used` lines below name it through this. */
+const SITE = "fizlet.com";
 /** The DOM Battlefield site's hero battle (a slot scene on the kernel, fx and sprite). */
 const BF_HERO = `the hero battle on the ${GAME.battlefield} site`;
 /** The BETA bricks that ship now: what COMPLETE still asks for. */
@@ -109,7 +111,7 @@ const API_CHECK = "Shipped now; COMPLETE also asks that its API has had no break
  * (not its own demo); `why` says what keeps a BETA brick from COMPLETE.
  */
 export const BRICKS = [
-  { id: "kernel", no: 1, sym: "kr", family: "kernel", status: "complete", since: "0.1.0", tests: ["kernel.test.mjs", "browser.mjs"], used: [`every game: ${Object.values(GAME).join(", ")}`, "fizlet.com"],
+  { id: "kernel", no: 1, sym: "kr", family: "kernel", status: "complete", since: "0.1.0", tests: ["kernel.test.mjs", "browser.mjs"], used: [`every game: ${Object.values(GAME).join(", ")}`, SITE],
     tag: "KERNEL", role: "go", modules: [{ ...mod("@fzlt/core", "index", "@fzlt/core (kernel)"), src: "src/index.ts" }], demo: "settle",
     snippet: `const e = createEngine({ root: board, seed: 7 });
 e.add({ step(e, dt) {/* sim */}, render(e) {/* DOM */} });
@@ -131,14 +133,14 @@ const n = grid.near(xs, ys, rs, i, out); // ids, once` },
     snippet: `const b = board(48, 30, { cell: 40 });
 b.scatter(seeded(1234), 0.12, ROCK, 1, BLOCKED);
 const n = b.path(from, to, out, 400); // -1 = no path` },
-  { id: "fx", no: 6, sym: "fx", family: "render", status: "complete", since: "0.2.0", tests: ["bricks.test.mjs", "page.test.mjs"], used: [GAME.blitz, BF_HERO, "fizlet.com: the home demo and the gallery"],
+  { id: "fx", no: 6, sym: "fx", family: "render", status: "complete", since: "0.2.0", tests: ["bricks.test.mjs", "page.test.mjs"], used: [GAME.blitz, BF_HERO, `${SITE}: the home demo and the gallery`],
     tag: "FX", role: "attack", modules: [mod("@fzlt/core/fx", "fx")], demo: "fx",
     snippet: `const fx = effects({ cap: 420 });
 fx.blast(x, y, 1.2);       // flash, rings, debris, scorch
 fx.step(dt); fx.draw(ctx); // pooled: never allocates` },
   { id: "camera", no: 19, sym: "cm", family: "motion", status: "beta", since: "0.9.0", tests: ["camera.test.mjs", "camera.mjs"], used: [], why: "No released page or game runs on it: the fizz dropped it in 0.19.0.",
     tag: "CAMERA", role: "go", modules: [mod("@fzlt/core/camera", "camera")] },
-  { id: "sprite", no: 11, sym: "sp", family: "render", status: "complete", since: "0.3.2", tests: ["bricks.test.mjs", "browser.mjs"], used: [BF_HERO, "fizlet.com: the gallery's scenes"],
+  { id: "sprite", no: 11, sym: "sp", family: "render", status: "complete", since: "0.3.2", tests: ["bricks.test.mjs", "browser.mjs"], used: [BF_HERO, `${SITE}: the gallery's scenes`],
     tag: "SPRITE", role: "fallin", modules: [mod("@fzlt/core/sprite", "sprite")], demo: "sprite",
     snippet: `const art = sprites({ bug: { colors: { b: "team" }, frames: [rows] } },
   { palettes: [{ team: "#39ffb0" }, { team: "#ff5c8f" }] });
@@ -154,11 +156,11 @@ sfx.on = false;        // mute` },
     snippet: `embed(() => import("./game.js").then((m) => m.mount), {
   name: "blitz", palette: { "--accent": "#8573ee" },
   easterEgg: { sequence: "konami" } });` },
-  { id: "slot", no: 9, sym: "sl", family: "page", status: "complete", since: "0.3.0", tests: ["slot.test.mjs", "browser.mjs", "page.test.mjs"], used: ["fizlet.com: the home hero, the fizz and the gallery", BF_HERO],
+  { id: "slot", no: 9, sym: "sl", family: "page", status: "complete", since: "0.3.0", tests: ["slot.test.mjs", "browser.mjs", "page.test.mjs"], used: [`${SITE}: the home hero, the fizz and the gallery`, BF_HERO],
     tag: "SLOT", role: "sys", modules: [mod("@fzlt/core/slot", "slot")] },
-  { id: "hud", no: 13, sym: "hd", family: "game", status: "beta", since: "0.3.6", tests: ["hud.test.mjs", "browser.mjs"], used: ["fizlet.com: Before AI: 2015, live (the arcade column's score, combo and best)"], why: API_CHECK,
+  { id: "hud", no: 13, sym: "hd", family: "game", status: "beta", since: "0.3.6", tests: ["hud.test.mjs", "browser.mjs"], used: [`${SITE}: Before AI: 2015, live (the arcade column's score, combo and best)`], why: API_CHECK,
     tag: "HUD", role: "aim", modules: [mod("@fzlt/core/hud", "hud")] },
-  { id: "board-page", no: 16, sym: "br", family: "page", status: "complete", since: "0.4.4", tests: ["board-page.test.mjs", "browser.mjs"], used: ["fizlet.com: the gallery"],
+  { id: "board-page", no: 16, sym: "br", family: "page", status: "complete", since: "0.4.4", tests: ["board-page.test.mjs", "browser.mjs"], used: [`${SITE}: the gallery`],
     tag: "BOARD PAGE", role: "attack", modules: [mod("@fzlt/core/board-page", "board-page")] },
   { id: "perf", no: 18, sym: "pf", family: "page", status: "complete", since: "0.7.0", tests: ["perf.test.mjs", "browser.mjs"], used: [`${GAME.battlefield} (the performance switch)`],
     tag: "PERF", role: "sys", modules: [mod("@fzlt/core/perf", "perf")] },
@@ -175,7 +177,7 @@ m.seek(0, player.x, player.y, dt); // in a step: also flee, arrive, wander, patr
 const t = tour(e), c = card(root, { onEnd: quit });
 t.tick(dt); if (moved > 220) t.pass(); // in a step
 const k = t.show(); if (k >= 0) c.show(\`\${k + 1}/10\`, STEPS[k], TEXT[k]);` },
-  { id: "timeline", no: 23, sym: "tm", family: "motion", status: "beta", since: "0.19.0", tests: ["timeline.test.mjs", "timeline.mjs"], used: ["fizlet.com: the home page's reveals and parallax, the origin hero and Before AI: 2015, live"], why: API_CHECK,
+  { id: "timeline", no: 23, sym: "tm", family: "motion", status: "beta", since: "0.19.0", tests: ["timeline.test.mjs", "timeline.mjs"], used: [`${SITE}: the home page's reveals and parallax, the origin hero and Before AI: 2015, live`], why: API_CHECK,
     tag: "TIMELINE", role: "fire", modules: [mod("@fzlt/core/timeline", "timeline")], demo: "timeline",
     snippet: `timeline(e)
   .to(cart, { translate: ["0px -150px", "0px 0px"] }, { dur: 0.7, ease: "back" })
@@ -183,18 +185,18 @@ const k = t.show(); if (k >= 0) c.show(\`\${k + 1}/10\`, STEPS[k], TEXT[k]);` },
   .to(screen, { "clip-path": ["inset(50%)", "inset(0%)"] }, { at: "seated" })
   .to(lines, { opacity: [0, 1] }, { stagger: 0.15 })
   .play(); // e.destroy() gives every property back` },
-  { id: "touch", no: 24, sym: "tc", family: "input", status: "beta", since: "0.20.0", tests: ["touch.mjs"], used: [`${GAME.crossfire}, ${GAME.dune}, ${GAME.orbiters} and ${GAME.city}`, "the DOM Battlefield and Battlefield Blitz sites", "fizlet.com: every page"], why: API_CHECK,
+  { id: "touch", no: 24, sym: "tc", family: "input", status: "beta", since: "0.20.0", tests: ["touch.mjs"], used: [`${GAME.crossfire}, ${GAME.dune}, ${GAME.orbiters} and ${GAME.city}`, "the DOM Battlefield and Battlefield Blitz sites", `${SITE}: every page`], why: API_CHECK,
     tag: "TOUCH", role: "sys", modules: [mod("@fzlt/core/touch", "touch")],
     snippet: `lockTouch(); // pinch never zooms the page from a slot, a game or the pad
 lockTouch(document, null); // a full-screen board: the whole page` },
-  { id: "css-clock", no: 25, sym: "cs", family: "motion", status: "beta", since: "0.21.0", tests: ["css-clock.test.mjs", "css-clock.mjs"], used: ["fizlet.com (the home demo's hint and the roadmap's current phase)"], why: "New since 0.20.0: its API may still move.",
+  { id: "css-clock", no: 25, sym: "cs", family: "motion", status: "beta", since: "0.21.0", tests: ["css-clock.test.mjs", "css-clock.mjs"], used: [`${SITE} (the home demo's hint and the roadmap's current phase)`], why: "New since 0.20.0: its API may still move.",
     tag: "CSS CLOCK", role: "fire", modules: [mod("@fzlt/core/css-clock", "css-clock")],
     snippet: `/* CSS: the look stays in the stylesheet, paused; its time is --fz-t */
 .led { animation: blink 1s steps(2) infinite paused; animation-delay: var(--fz-t, 0s); }
 
 const c = cssClock(diagram, { span: 6, loops: 3 }); // rests on frame one, settles
 pauseButton.onclick = () => c.hold(!held); // c.destroy() gives the page back` },
-  { id: "layout", no: 26, sym: "ly", family: "motion", status: "experimental", since: "0.21.0", tests: ["layout.test.mjs", "layout.mjs"], used: ["fizlet.com: the bricks index's brick graph"], why: "New in E10 (diagrams); its API may still change.",
+  { id: "layout", no: 26, sym: "ly", family: "motion", status: "experimental", since: "0.21.0", tests: ["layout.test.mjs", "layout.mjs"], used: [`${SITE}: the bricks index's brick graph`], why: "New in E10 (diagrams); its API may still change.",
     tag: "LAYOUT", role: "advance", modules: [mod("@fzlt/core/layout", "layout")],
     snippet: `const g = layout(e, { cap: 64, cx: 320, cy: 200 }); // DOM-free, typed arrays
 const a = g.add(), b = g.add();
@@ -202,7 +204,7 @@ g.link(a, b, 60); // settles in ≤ 300 steps, then stops calling busy()
 g.pin(a, px, py); // a drag: the rest flows round it; g.free(a) lets go
 const [l, t, r, b] = g.bounds(box); // left, top, right, bottom
 fit(cam, l, t, r - l, b - t); // frame it with @fzlt/core/camera` },
-  { id: "view-canvas", no: 27, sym: "vw", family: "render", status: "experimental", since: "0.21.0", tests: ["view-canvas.test.mjs", "view-canvas.mjs"], used: ["fizlet.com: the bricks index's brick graph"], why: "New in E10 (diagrams); its API may still change.",
+  { id: "view-canvas", no: 27, sym: "vw", family: "render", status: "experimental", since: "0.21.0", tests: ["view-canvas.test.mjs", "view-canvas.mjs"], used: [`${SITE}: the bricks index's brick graph`], why: "New in E10 (diagrams); its API may still change.",
     tag: "VIEW CANVAS", role: "aim", modules: [mod("@fzlt/core/view-canvas", "view-canvas")],
     snippet: `const v = viewCanvas(e, diagram, { label: "Brick graph", draw(ctx, box) { paint(ctx); } });
 box.set([x - 12, y - 12, 24, 24]); // a node moved: [x, y, w, h], CSS px
@@ -286,7 +288,7 @@ viewDom(e, A, board, { linger: 0.4 }); // one pooled node per row
     snippet: `const a = announce(e, { words: (ev) => ev.type === "score" ? \`Score \${ev.a}\` : null });
 e.events.emit("score", score); // in a step, as for sound: read once per gap, latest value
 a.say("over", "Game over"); a.flush(); // from a HUD or a result screen` },
-  { id: "scene", no: 43, sym: "sc", family: "render", status: "experimental", since: "0.28.0", tests: ["scene.test.mjs"], used: ["fizlet.com: two gallery micros (#38 and #40 are scene data)"], why: "New in E13: the format may still change, and the factory does not emit it yet.",
+  { id: "scene", no: 43, sym: "sc", family: "render", status: "experimental", since: "0.28.0", tests: ["scene.test.mjs"], used: [`${SITE}: two gallery micros (#38 and #40 are scene data)`], why: "New in E13: the format may still change, and the factory does not emit it yet.",
     tag: "SCENE", role: "aim", modules: [mod("@fzlt/core/scene", "scene")],
     snippet: `// The recipe is data: stage, cast (values on the clock), cues, gags
 const d = { v: 1, stage: { w: 160, h: 90, bg: "#07060f", end: 2 },
@@ -343,7 +345,7 @@ sky.fillRect(0, 0, d.width, horizon(d)); // the sky ends where level ground does
     tag: "MATH", role: "advance", modules: [mod("@fzlt/core/math", "math")],
     snippet: `const a = atan2(ty - y, tx - x); // in a step: the same bits on an iPhone and a desktop
 x += cos(a) * v * dt; y += sin(a) * v * dt;` },
-  { id: "debug", no: 3, sym: "db", family: "page", status: "complete", since: "0.1.0", tests: ["debug.test.mjs", "browser.mjs"], used: ["fizlet.com: the home demo (guardLayout)"],
+  { id: "debug", no: 3, sym: "db", family: "page", status: "complete", since: "0.1.0", tests: ["debug.test.mjs", "browser.mjs"], used: [`${SITE}: the home demo (guardLayout)`],
     tag: "DEBUG", role: "aim", modules: [mod("@fzlt/core/debug", "debug")],
     snippet: `import { guardLayout } from "@fzlt/core/debug";
 guardLayout(e);  // dev builds only

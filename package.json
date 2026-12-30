@@ -1,7 +1,7 @@
 {
   "name": "@fzlt/core",
   "version": "0.31.0",
-  "description": "Fizlet™ (fzlt™) is the bricks for DOM animation and games, by Chris Cooley: a game or an animation boils down to logic and style, from a prompt. Every brick has a gzip budget in CI, there are no runtime dependencies, and the page always comes back.",
+  "description": "fzlt™: micro animation and game engine for the DOM, by Chris Cooley. One loop, bounded everything, the page always comes back.",
   "license": "MIT",
   "author": "Chris Cooley",
   "repository": {

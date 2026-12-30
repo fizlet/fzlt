@@ -1,4 +1,4 @@
-// fizlet/actor (Node, headless): spawn, kill, sweep and handles keep a fixed table honest, a seeded
+// @fzlt/core/actor (Node, headless): spawn, kill, sweep and handles keep a fixed table honest, a seeded
 // run replays row for row, events ring for the HUD and sound, and 1M busy steps allocate nothing.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -134,7 +134,7 @@ test("nearest: the closest foe in range, by side bits and tag bits; ties to the 
   assert.equal(A.nearest(me, Infinity, 1 << 1), -1);
 });
 
-test("shares a body with fizlet/steer: both move the same numbers", () => {
+test("shares a body with @fzlt/core/steer: both move the same numbers", () => {
   const m = steer({ cap: 4 }), A = actors({ cap: 4, x: m.x, y: m.y, a: m.a });
   const i = A.spawn(0, 1);
   m.place(i, 100, 100, 0);
