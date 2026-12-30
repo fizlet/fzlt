@@ -1,4 +1,4 @@
-// The API reference (docs.fzlt.dev) is generated from the source: this checks the generator. The
+// The API reference (fzlt.dev/docs) is generated from the source: this checks the generator. The
 // catalog covers every public module in package.json, each brick's API lists every runtime export
 // of its module, every export has a doc comment, and signatures come from the compiler.
 import { test } from "node:test";

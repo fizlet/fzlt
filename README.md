@@ -8,7 +8,7 @@ now kept by AI and human developers who chase performance at all costs. You brin
 style, even from a prompt. One shared loop, bounded everything, zero allocation in the steady state,
 and the page always comes back exactly as it was. No runtime dependencies, ever.
 
-**Docs, guides and the full API of every brick: https://docs.fzlt.dev**
+**Docs, guides and the full API of every brick: https://fzlt.dev/docs/**
 
 fzlt began as Fizlet. *Fiz* for physics, and for the fizz of a cold soda; *-let* as in applet, a tiny
 app that does one thing well. Then the vowels went, the way everything goes that a small thing can do
@@ -164,7 +164,7 @@ ROADMAP bricks, each with its phase and size target (a goal until measured): `@f
 
 Each brick's guide, its semantics (input, sound, embed, overload policy, timeline, the page as the
 board) and its full API, generated from the source:
-**https://docs.fzlt.dev**. Every export in `dist/*.d.ts` keeps its doc comment, so your editor
+**https://fzlt.dev/docs/**. Every export in `dist/*.d.ts` keeps its doc comment, so your editor
 shows the same text. The build strips every other comment (`npm run publish-clean` checks it).
 
 ### Named constants and small helpers
