@@ -14,8 +14,7 @@ fzlt began as Fizlet. *Fiz* for physics, and for the fizz of a cold soda; *-let*
 app that does one thing well. Then the vowels went, the way everything goes that a small thing can do
 without.
 
-Every game at [fzlt games](https://fzlt.games/) runs on fzlt. "The page is the board" is one use of the
-bricks.
+Every game at [fzlt games](https://fzlt.games/) runs on fzlt.
 
 > **Public beta (0.x).** fzlt 0.x is a public beta: every brick carries a status flag, and a 0.x
 > minor release may change a BETA brick's API (the CHANGELOG says how). COMPLETE bricks keep
@@ -30,8 +29,8 @@ ask for a brick, or when a brick needs a generic base.
 npm i @fzlt/core
 ```
 
-The package is `@fzlt/core`: npm refused the plain name as too close to `flat`. This repository
-(`fizlet/fzlt`) is the package alone. It is not affiliated with the `figlet` or `flat` packages.
+The package is `@fzlt/core`: npm refused the plain name as too close to `flat`, a package it has
+nothing to do with. This repository (`fizlet/fzlt`) is the package alone.
 
 ```ts
 import { createEngine } from "@fzlt/core"; // the kernel
@@ -159,7 +158,7 @@ table above and the docs read it, and `tests/status.test.mjs` checks it.
 | DEPRECATED | Still in the package, replaced by something named. | Removed in the first minor release after its replacement is COMPLETE. None today. |
 
 ROADMAP bricks, each with its phase and size target (a goal until measured): `@fzlt/core/music`
-(E15). The phases are the website's roadmap.
+(E15). The phases are those of the roadmap on the website.
 
 ## Bricks in depth
 

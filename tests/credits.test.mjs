@@ -24,14 +24,14 @@ test("the name is fzlt, always lowercase: Fizlet is how it began (one paragraph)
   assert.match(readme, /^# fzlt™\n/);
   assert.match(readme, /\nfzlt began as Fizlet\. /, "how it began");
   assert.match(readme, /\n\nfzlt and Fizlet are trademarks of Chris Cooley\.\n$/, "the trademark line");
-  // The CHANGELOG is history and keeps the name of its time; the release workflow is not part of what an install gets.
-  const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" }).split("\0").filter((f) => f && !/^(CHANGELOG\.md|\.github\/workflows\/release\.yml|tests\/credits\.test\.mjs)$/.test(f));
+  // The CHANGELOG is history and keeps the name of its time.
+  const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" }).split("\0").filter((f) => f && !/^(CHANGELOG\.md|tests\/credits\.test\.mjs)$/.test(f));
   assert.ok(files.length > 100, "git ls-files lists the repo");
   const hits = [];
   for (const f of files) {
     let text;
     try { text = readFileSync(f, "utf8"); } catch { continue; } // a deleted, not yet committed file
-    text.split("\n").forEach((l, i) => /\b(Fizlet|FZLT|Fzlt)\b/.test(l) && !(f === "README.md" && /^fzlt (began as|and) Fizlet/.test(l)) && hits.push(`${f}:${i + 1}: ${l.trim().slice(0, 120)}`));
+    text.split("\n").forEach((l, i) => /\b(Fizlet|FIZLET|FZLT|Fzlt)\b/.test(l) && !(f === "README.md" && /^fzlt (began as|and) Fizlet/.test(l)) && hits.push(`${f}:${i + 1}: ${l.trim().slice(0, 120)}`));
   }
   assert.deepEqual(hits, []);
 });
