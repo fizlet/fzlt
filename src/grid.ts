@@ -7,7 +7,7 @@
  * ground they move over. Use the same cell size for both and a body's collide bucket is its cell.
  * The size is checked at setup: `cols` and `rows` are positive integers, `cell` a finite number > 0
  * (a RangeError names all three). A search (`path`, `flood`, `los`, `hit`) checks its cell ids: an id
- * that is not an integer on the board throws `fizlet/grid: cell … is not on the board`.
+ * that is not an integer on the board throws `fzlt/grid: cell … is not on the board`.
  */
 
 /** Flags: BLOCKED stops movement and sight, COVER stops sight (pass it in a mask), OCCUPIED marks
@@ -68,7 +68,7 @@ export class Board {
   constructor(cols: number, rows: number, opts: BoardOptions = {}) {
     const n = (this.cols = cols) * (this.rows = rows), cell = (this.cell = opts.cell ?? 1);
     if (!(cols >= 1 && rows >= 1 && cols === (cols | 0) && rows === (rows | 0) && cell > 0 && Number.isFinite(cell)))
-      throw new RangeError(`fizlet/grid: cols ${cols}, rows ${rows}, cell ${cell} is not a board`);
+      throw new RangeError(`fzlt/grid: cols ${cols}, rows ${rows}, cell ${cell} is not a board`);
     this.diagonal = !!opts.diagonal;
     this.terrain = new Uint8Array(n);
     this.cost = new Uint8Array(n).fill(1);
@@ -189,7 +189,7 @@ export class Board {
   // fraction, a string, off the board) never meets the walk's end test, so it throws here instead of
   // looping forever (S6 P2-01). Inline, not the kernel's `need`: grid runs without the kernel.
   private c(i: number) {
-    if (!(this.flags[i]! >= 0 && i === (i | 0))) throw new RangeError(`fizlet/grid: cell ${i} is not on the board`);
+    if (!(this.flags[i]! >= 0 && i === (i | 0))) throw new RangeError(`fzlt/grid: cell ${i} is not on the board`);
   }
 
   // The search: A* toward `to`, or Dijkstra over everything within `limit` when to < 0 (flood).

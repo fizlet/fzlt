@@ -2,7 +2,7 @@
 
 Pull requests welcome. Before you open one, run `npm run check`, `npm run test:browser` and `npm run size`, and keep them green. Keep the contract in README.md; no runtime dependencies.
 
-This repository is the `@fzlt/core` package only. The website (fizlet.com) and the docs (https://docs.fzlt.dev) live in their own repositories; gallery pieces and contest entries go there, not here.
+This repository is the `@fzlt/core` package only. The website and the docs (https://docs.fzlt.dev) live in their own repositories; gallery pieces and contest entries go there, not here.
 
 ## Docs on every export
 

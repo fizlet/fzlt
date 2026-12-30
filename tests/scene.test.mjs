@@ -194,7 +194,7 @@ export function checkScene(d) {
   return bad;
 }
 
-test("scene: the sample scene files (two gallery micros, copied from fizlet.com) are in the format", () => {
+test("scene: the sample scene files (two gallery micros, copied from the website) are in the format", () => {
   for (const dir of ["tests/fixtures/scenes"]) for (const f of readdirSync(dir).filter((n) => n.endsWith(".scene.json"))) {
     assert.deepEqual(checkScene(JSON.parse(readFileSync(`${dir}/${f}`, "utf8"))), [], f);
   }

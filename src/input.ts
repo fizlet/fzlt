@@ -162,7 +162,7 @@ export function controls(e: Engine, o: ControlsOptions = {}) {
      *  A name that is not an intent throws here, at setup (a typo is never a silent `false`). */
     id(intent: string) {
       const i = index(intent);
-      if (i < 0) throw Error("fizlet/input: no " + intent);
+      if (i < 0) throw Error("fzlt/input: no " + intent);
       return i;
     },
     /** Held right now (any of its keys, or press()). */

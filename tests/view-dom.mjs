@@ -1,4 +1,4 @@
-// fizlet/view-dom in Chromium: a skirmish of real nodes moves on the kernel clock; a still board
+// @fzlt/core/view-dom in Chromium: a skirmish of real nodes moves on the kernel clock; a still board
 // makes 0 DOM mutations and settles to 0 frames; a death lingers with data-dead, then hides; a reborn
 // row takes its node back; with reduced motion a death hides at once; Recall mid-fight restores
 // the host byte for byte (its own children and inline style included).

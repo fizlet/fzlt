@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **The project is called fzlt, always lowercase.** It began as Fizlet; the README says how, in one
+  paragraph. Nothing you import, load or write in your page has changed its name: `@fzlt/core` and its
+  subpaths, `fizlet.js` and `window.fizlet`, the `data-fizlet-*` attributes, the `.fizlet-coach` and
+  `.fizlet-perf` classes. What says fzlt now is what a person reads: the README, the package's
+  description, the first line of `npx @fzlt/core`, the doc comments, and the first word of an error
+  (`fzlt: sec must be a finite number …`, `fzlt/grid: …`, `fzlt/input: …`). No API change. Sizes move by
+  a byte or two with the errors' words (kernel 3,371 B gz, was 3,372; the page build 7,104 B, was 7,103,
+  budget 7,104).
+
 ## 0.31.0
 
 The core is generic: bricks any page or game can use. Some pieces moved out of the core in 0.31.0 and

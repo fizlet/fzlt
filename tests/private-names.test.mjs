@@ -1,5 +1,5 @@
-// No tracked text file names a private repo of the Fizlet factory: its org, or a repo by an old
-// or new name. Public docs say "the Fizlet factory" (or "made with the factory") instead. The names
+// No tracked text file names a private repo of the fzlt factory: its org, or a repo by an old
+// or new name. Public docs say "the fzlt factory" (or "made with the factory") instead. The names
 // are built from parts so this file does not name them either.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -26,10 +26,10 @@ test("no tracked text file names a private repo (old or new names)", () => {
     try { text = readFileSync(f, "utf8"); } catch { continue; } // a deleted, not yet committed file
     text.split("\n").forEach((line, i) => { const m = PRIVATE.exec(line); if (m) hits.push(`${f}:${i + 1}: ${m[0]}`); });
   }
-  assert.deepEqual(hits, [], "say \"the Fizlet factory\" instead");
+  assert.deepEqual(hits, [], "say \"the fzlt factory\" instead");
 });
 
 test("the pattern catches each name and leaves the public org alone", () => {
   for (const n of NAMES) assert.match(`see ${n.toUpperCase()}/docs`, PRIVATE);
-  for (const ok of ["fizlet/fzlt", "https://coded.design/", "the Fizlet factory", "an Astro page engine slot"]) assert.doesNotMatch(ok, PRIVATE);
+  for (const ok of ["fizlet/fzlt", "https://coded.design/", "the fzlt factory", "an Astro page engine slot"]) assert.doesNotMatch(ok, PRIVATE);
 });

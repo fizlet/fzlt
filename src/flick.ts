@@ -519,7 +519,7 @@ export function flick(o: FlickOptions = {}) {
     state: ST, off: OFF, on: SUP,
     /** Add a piece, ramp or wall (`FlickBodyDef`); returns its index. Add what holds a piece first. */
     add(d: FlickBodyDef = {}): number {
-      if (n === cap) throw new RangeError(`fizlet: flick holds ${cap} pieces (cap)`);
+      if (n === cap) throw new RangeError(`fzlt: flick holds ${cap} pieces (cap)`);
       const i = n++, s = d.size || [1, 0.3, 1], k = d.shape === "ramp" ? 2 : d.shape === "box" ? 1 : 0;
       K[i] = k;
       FX[i] = k === 2 || d.fixed ? 1 : 0;

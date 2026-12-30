@@ -198,7 +198,7 @@ for (const n of NUMBERS) ctx[n] = () => 0;
       const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
       const errors = [];
       page.on("pageerror", (err) => errors.push(err.message));
-      await page.setContent(`<!doctype html><style>${css}</style><main><h1>Fizlet docs</h1><p>Some text the bricks may read.</p><div id="game"></div></main>`);
+      await page.setContent(`<!doctype html><style>${css}</style><main><h1>fzlt docs</h1><p>Some text the bricks may read.</p><div id="game"></div></main>`);
       await page.evaluate(() => window.addEventListener("unhandledrejection", (ev) => { throw ev.reason; }));
       await page.addScriptTag({ content: js, type: "module" });
       await page.waitForTimeout(400); // a few frames of whatever the example started

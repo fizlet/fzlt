@@ -11,7 +11,7 @@ npm run test:alloc           # the allocation test alone (builds the fixture too
 # Battlefield Blitz: BLITZ_DIR=<its built dir> [BLITZ_PATH=play/] npm run perf
 ```
 
-The target is `fixture/`: fizlet.com's home demo ("Blast it. Recall it.", its markup, `demo.ts` on
+The target is `fixture/`: the website's home demo ("Blast it. Recall it.", its markup, `demo.ts` on
 `src/` and the demo's styles) on a page of its own, built by `fixture/build.mjs` into `perf-dist/`
 (gitignored) and served at `/fizlet/`. The budgets were set on the home page; the fixture runs the
 same demo code without the rest of the page. Stress runs (not in CI; `npm run test:stress` lists
@@ -58,7 +58,7 @@ to ceiling are in the file. Every result line is also a GitHub annotation, so a 
 Machine: cloud container, Intel Xeon @ 2.80 GHz × 4, 15 GB, Linux, headless Chromium 153.0.8010.12,
 Node 24, viewport 1280×800, 10 s window, a seeded click on the demo board every 250 ms.
 
-| fizlet main | Throttle | Runs | p50 ms | p95 ms | p99 ms | Dropped | FCP ms | Heap MB | Minor GC | Major GC |
+| fzlt main | Throttle | Runs | p50 ms | p95 ms | p99 ms | Dropped | FCP ms | Heap MB | Minor GC | Major GC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 652455e (0.15.0) | 4× | 6 | 33.4 (one 50.0) | 50.1–83.3 | 83.3–100 | 55–66% | 308–1384 | 2.74–3.43 | 0–2 | 1–5 |
 | 652455e (0.15.0) | 1× | 2 | 16.7 | 16.7–16.8 | 16.8 | 0–0.3% | 240–276 | 2.84–2.86 | 1 | 7–8 |
@@ -81,4 +81,4 @@ That is why `alloc.mjs` also prints the sampled top allocators.
 Battlefield Blitz: not measured yet. Its source is not in this repo and the hosted build was not
 reachable from the session that wrote this; set `BLITZ_DIR` to measure it.
 
-The page-cost gate (`npm run perf:page`) measured fizlet.com's own pages; it moved with the website.
+The page-cost gate (`npm run perf:page`) measured the website's own pages; it moved with the website.

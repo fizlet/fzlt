@@ -26,7 +26,7 @@ for (const [k, v] of Object.entries(pkg.exports)) {
 }
 for (const k of ["./package.json"]) if (!pkg.exports[k]) fail(`package.json exports: ${k} is missing`);
 if (pkg.sideEffects !== false) fail(`package.json sideEffects: expected false, got ${JSON.stringify(pkg.sideEffects)}`);
-if (Object.keys(pkg.dependencies ?? {}).length || Object.keys(pkg.peerDependencies ?? {}).length) fail("Fizlet ships no runtime dependencies");
+if (Object.keys(pkg.dependencies ?? {}).length || Object.keys(pkg.peerDependencies ?? {}).length) fail("fzlt ships no runtime dependencies");
 
 const dir = mkdtempSync(join(tmpdir(), "fizlet-pack-"));
 try {

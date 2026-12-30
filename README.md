@@ -1,8 +1,8 @@
-# Fizlet™
+# fzlt™
 
 [![npm @fzlt/core](https://img.shields.io/npm/v/@fzlt/core?label=npm%20%40fzlt%2Fcore)](https://www.npmjs.com/package/@fzlt/core)
 
-Created by Chris Cooley, sponsored by [coded.design](https://coded.design/). **Fizlet is the building blocks for animation and games
+Created by Chris Cooley, sponsored by [coded.design](https://coded.design/). **fzlt is the building blocks for animation and games
 on the DOM.** Each brick is a task we wrote hundreds of times over two decades,
 now kept by AI and human developers who chase performance at all costs. You bring the logic and
 style, even from a prompt. One shared loop, bounded everything, zero allocation in the steady state,
@@ -10,11 +10,13 @@ and the page always comes back exactly as it was. No runtime dependencies, ever.
 
 **Docs, guides and the full API of every brick: https://docs.fzlt.dev**
 
-The "fiz" is fizz (the pop of an effect) and a nod to physics; the "-let" is small, like an applet.
-Fizlet runs every game in the Fizlet Arcade (https://fzlt.games/). "The page is the board" is one use
-of the bricks.
+fzlt began as Fizlet. *Fiz* for physics, and for the fizz of a cold soda; *-let* as in applet, a tiny
+app that does one thing well. Then the vowels went, the way everything goes that a small thing can do
+without.
 
-> **Public beta (0.x).** Fizlet 0.x is a public beta: every brick carries a status flag, and a 0.x
+Every game at [fzlt games](https://fzlt.games/) runs on fzlt.
+
+> **Public beta (0.x).** fzlt 0.x is a public beta: every brick carries a status flag, and a 0.x
 > minor release may change a BETA brick's API (the CHANGELOG says how). COMPLETE bricks keep
 > theirs. The flags and what earns each are under [Status flags](#status-flags).
 
@@ -27,9 +29,8 @@ ask for a brick, or when a brick needs a generic base.
 npm i @fzlt/core
 ```
 
-Fizlet on npm is `@fzlt/core` (the `fzlt` org; npm refused `fizlet` and `fzlt` as too close to existing
-names). The project is still Fizlet; this repository (`fizlet/fzlt`) is the package alone.
-Fizlet is not affiliated with the `figlet` or `flat` packages.
+The package is `@fzlt/core`: npm refused the plain name as too close to `flat`, a package it has
+nothing to do with. This repository (`fizlet/fzlt`) is the package alone.
 
 ```ts
 import { createEngine } from "@fzlt/core"; // the kernel
@@ -65,7 +66,7 @@ engine.destroy();
 
 ## The contract
 
-Every brick and every game built on Fizlet keeps these (each one has a test):
+Every brick and every game built on fzlt keeps these (each one has a test):
 
 1. **One clock per page.** Every engine shares one `requestAnimationFrame`. Fixed step (default
    60 Hz) with an accumulator and a catch-up cap: a long frame drops time, it never spirals.
@@ -82,7 +83,7 @@ Every brick and every game built on Fizlet keeps these (each one has a test):
 7. **Own nothing you can't give back.** Every page change goes through the ledger; `destroy()`
    restores it exactly, and a newer edit by the host page always wins. One `AbortSignal` removes
    every listener and observer.
-8. **Embed-safe.** No globals, no global styles, many engines per page. Every root Fizlet owns is
+8. **Embed-safe.** No globals, no global styles, many engines per page. Every root fzlt owns is
    CSS-contained: the slot stage `contain: strict`; the pad `contain: layout style` (it is already
    positioned, so nothing moves or clips: a browser test compares every box inside with containment
    on and off). `hud` and `board-page` own no box: they write into the host's markup and never add
@@ -157,7 +158,7 @@ table above and the docs read it, and `tests/status.test.mjs` checks it.
 | DEPRECATED | Still in the package, replaced by something named. | Removed in the first minor release after its replacement is COMPLETE. None today. |
 
 ROADMAP bricks, each with its phase and size target (a goal until measured): `@fzlt/core/music`
-(E15). The phases are the roadmap on fizlet.com.
+(E15). The phases are those of the roadmap on the website.
 
 ## Bricks in depth
 
@@ -227,3 +228,5 @@ Created by Chris Cooley · Built with fzlt · Sponsored by [coded.design](https:
 ## Licence
 
 MIT © Chris Cooley
+
+fzlt and Fizlet are trademarks of Chris Cooley.

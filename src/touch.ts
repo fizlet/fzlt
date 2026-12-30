@@ -10,7 +10,7 @@
  * pinch-zoom for WCAG 1.4.4). Returns `release()`: the page gets its gestures back.
  */
 
-/** The surfaces Fizlet draws on: slot stages, game hosts, the touch pad, draggable panels, and anything marked `data-touch-lock`. */
+/** The surfaces fzlt draws on: slot stages, game hosts, the touch pad, draggable panels, and anything marked `data-touch-lock`. */
 export const SURFACES = "[data-fizlet-slot],[data-fizlet-host],[data-touch-lock],.bui-pad,.bui-grip";
 
 const TYPES = ["gesturestart", "gesturechange", "touchstart", "touchmove"] as const;

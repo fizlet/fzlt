@@ -10,7 +10,7 @@
 //    template or regex is not one; a first-line shebang is allowed);
 // 3. no packed file except LICENSE and CHANGELOG.md holds the whole word agent, Claude, keeper or
 //    handoff (any case) or Pip (capitalised). CHANGELOG.md is history and only warned about;
-// 4. no packed file at all (the kept doc comments included) names a private repository of the Fizlet
+// 4. no packed file at all (the kept doc comments included) names a private repository of the fzlt
 //    factory (the names are built from parts, as in tests/private-names.test.mjs).
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -47,7 +47,7 @@ export function checkPack(files) {
     }
     if (text == null) continue;
     const priv = text.split("\n").findIndex((l) => PRIVATE.test(l));
-    if (priv >= 0) problems.push(`${path}:${priv + 1}: names a private repository (${text.split("\n")[priv].match(PRIVATE)[0].length} chars; say "the Fizlet factory")`);
+    if (priv >= 0) problems.push(`${path}:${priv + 1}: names a private repository (${text.split("\n")[priv].match(PRIVATE)[0].length} chars; say "the fzlt factory")`);
     if (WORDS_EXEMPT.has(path)) continue;
     const hits = text.split("\n").flatMap((l, i) => (banned(l) ? [`${path}:${i + 1}: ${JSON.stringify(l.trim().slice(0, 70))}`] : []));
     if (WORDS_WARN.has(path)) {

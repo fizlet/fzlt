@@ -20,7 +20,7 @@
 //   regressed       a case fixed in S8 (P2-01..P2-04) is back: the call did not throw its named error (crit)
 //   crash           a huge capacity takes the process down (OOM/hang) instead of throwing (med; not called, see huge.mjs)
 // Undocumented inputs that are silently accepted without harm are counted (silentAccepts), not findings.
-// Fixed in S8 (fizlet fix/s8-hardening): P2-01 (Board searches on a bad cell id), P2-02 (bad Board
+// Fixed in S8 (branch fix/s8-hardening): P2-01 (Board searches on a bad cell id), P2-02 (bad Board
 // sizes), P2-03 (a ledger write after destroy) and P2-04 (advance with a non-finite sec). Their calls
 // are made now and must throw their named error; the summary's `fixed` counts any that came back, and
 // `--fixed` passes on those alone (the other findings stay open).
@@ -202,7 +202,7 @@ const FIXTURE = [
 ];
 MAKE.fixture = () => ({ s: new Float64Array(1) });
 
-const CLEAR = /^(fizlet|Grid|effects|timeline|camera|steer|rules|Board|board|perf|seeded|pool|events)\b/;
+const CLEAR = /^(fzlt|Grid|effects|timeline|camera|steer|rules|Board|board|perf|seeded|pool|events)\b/;
 const isClear = (err) => err instanceof Error && CLEAR.test(err.message);
 
 /** Every slot a run can see: the engine, then each brick made so far. */

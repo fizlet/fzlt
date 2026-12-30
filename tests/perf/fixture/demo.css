@@ -1,8 +1,8 @@
-/* The demo figure's styles, copied from fizlet.com's site.css (its :root, base and the .demo block), so the perf fixture lays out as the home page's demo did. */
+/* The demo figure's styles, copied from the website's site.css (its :root, base and the .demo block), so the perf fixture lays out as the home page's demo did. */
 :root {
   --sans: Inter, "SF Pro Display", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  /* fizlet.com's shadow direction: straight below. Every hard base on the site,
+  /* The website's shadow direction: straight below. Every hard base on the site,
      and any component vendored in (keys, cards, the console and cartridges), takes it from here. */
   --shadow-x: 0;
   --shadow-y: 1;

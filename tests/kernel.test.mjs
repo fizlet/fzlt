@@ -379,7 +379,7 @@ test("destroy: a ledger write afterwards is refused, so Recall stays exact (S6 P
   assert.equal(e.ledger.text(txt, "late"), false, "text refused");
   e.destroy();
   assert.equal(page(), before, "the page is exactly as before the engine, after a late write and a second destroy()");
-  // A standalone ledger (fizlet/slot's) still restores and is written again: only destroy() closes one.
+  // A standalone ledger (@fzlt/core/slot's) still restores and is written again: only destroy() closes one.
   const L = new (e.ledger.constructor)();
   L.style(el, "color", "green");
   L.restore();
@@ -391,7 +391,7 @@ test("destroy: a ledger write afterwards is refused, so Recall stays exact (S6 P
 test("advance(sec) refuses a non-finite or non-number sec with a named error; the engine keeps running (S6 P2-04)", () => {
   const e = createEngine({ step: 0.1 });
   e.start();
-  for (const bad of [Infinity, -Infinity, NaN, "0.05", undefined, null, {}]) assert.throws(() => e.advance(bad), { name: "RangeError", message: /^fizlet: sec must be a finite number/ }, String(bad));
+  for (const bad of [Infinity, -Infinity, NaN, "0.05", undefined, null, {}]) assert.throws(() => e.advance(bad), { name: "RangeError", message: /^fzlt: sec must be a finite number/ }, String(bad));
   assert.deepEqual([e.steps, e.stats().dropped, e.timing[0]], [0, 0, 0], "a refused advance changes nothing");
   e.advance(0.35);
   assert.equal(e.steps, 3, "still steps after the refused calls");
@@ -403,7 +403,7 @@ test("advance(sec) refuses a non-finite or non-number sec with a named error; th
   g.start();
   g.frame(1000);
   g.frame(NaN);
-  assert.match(errs[0] ?? "", /fizlet: sec must be a finite number/);
+  assert.match(errs[0] ?? "", /fzlt: sec must be a finite number/);
   [e, g].forEach((x) => x.destroy());
 });
 

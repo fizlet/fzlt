@@ -1,4 +1,4 @@
-// The page build: what a hero or an interactive diagram ships (the Fizlet factory's layer budgets, "Page
+// The page build: what a hero or an interactive diagram ships (the fzlt factory's layer budgets, "Page
 // interactions"). Kernel + slot + input + fx, and nothing a game-only brick brings (sound, debug,
 // pad, hud, board-page). scripts/sizes.mjs budgets it; tests/page.test.mjs checks its inputs.
 export { createEngine } from "../src/kernel/index";

@@ -21,7 +21,7 @@ test("package.json ships the fzlt bin, outside the bricks", () => {
   const targets = JSON.stringify(pkg.exports);
   assert.ok(!targets.includes("bin/") && !targets.includes("sizes.json"), "the bin and its data are not exports");
   assert.ok(!BUDGETS.some(([, entry]) => entry.startsWith("bin/")), "the bin has no size budget");
-  assert.ok(pkg.description.startsWith("Fizlet™ (fzlt™) "));
+  assert.ok(pkg.description.startsWith("fzlt™: "));
   for (const k of ["fzlt", "fizlet"]) assert.ok(pkg.keywords.includes(k));
 });
 
@@ -46,7 +46,7 @@ test("the bin prints the version and every measured entry; --json parses", async
 
     const text = run();
     const [first] = text.split("\n");
-    assert.match(first, /^Fizlet™ \(fzlt™\)/);
+    assert.match(first, /^fzlt™ · /);
     assert.ok(text.includes(`version  ${pkg.version}`));
     assert.ok(text.includes("npm i @fzlt/core"));
     assert.ok(text.includes("https://docs.fzlt.dev"));
