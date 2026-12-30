@@ -261,7 +261,7 @@ test("grid: a cell id that is not an integer on the board throws a named error, 
     "board(16, 12).flood(NaN, 3, new Int32Array(64))", "board(16, 12).flood(-1, 3, new Int32Array(64))",
     "board(16, 12).los(0, 1.5)", "board(16, 12).los(NaN, 4)", "board(16, 12).los(null, 4)", "board(16, 12).hit(0, -Infinity)",
   ];
-  probe(cases).forEach((l, i) => assert.match(l, /^RangeError: fizlet\/grid: cell \S+ is not on the board$/, cases[i]));
+  probe(cases).forEach((l, i) => assert.match(l, /^RangeError: fzlt\/grid: cell \S+ is not on the board$/, cases[i]));
   // Good ids, -0 included (it is cell 0), still search as before.
   const b = board(16, 12);
   assert.deepEqual([b.path(-0, 2, out), b.los(-0, 15), b.hit(0, 191), b.flood(0, 1, out)], [2, true, -1, 3]);
@@ -269,7 +269,7 @@ test("grid: a cell id that is not an integer on the board throws a named error, 
 
 test("grid: zero-size or invalid boards are refused at construction with a named error (S6 P2-02)", () => {
   const bad = [[0, 12], [null, 12], [12, null], [-0, 12], [undefined, 3], [2.5, 3], ["4", 3], [-1, 3], [{}, 3], [true, 3]];
-  for (const [c, r] of bad) assert.throws(() => board(c, r), { name: "RangeError", message: /^fizlet\/grid: cols .*, rows .*, cell .* is not a board$/ }, `${c}, ${r}`);
+  for (const [c, r] of bad) assert.throws(() => board(c, r), { name: "RangeError", message: /^fzlt\/grid: cols .*, rows .*, cell .* is not a board$/ }, `${c}, ${r}`);
   // On main 0.20.0, Board(null, 12) and Board(0, 12) built a 0-cell board whose searches never ended.
-  for (const l of probe(["board(null, 12).flood(0, 3, new Int32Array(64))", "board(0, 12).path(0, 1, new Int32Array(64))"])) assert.match(l, /^RangeError: fizlet\/grid: cols .* is not a board$/);
+  for (const l of probe(["board(null, 12).flood(0, 3, new Int32Array(64))", "board(0, 12).path(0, 1, new Int32Array(64))"])) assert.match(l, /^RangeError: fzlt\/grid: cols .* is not a board$/);
 });

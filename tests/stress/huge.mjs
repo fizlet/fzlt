@@ -2,7 +2,7 @@
 // own child process (512 MB heap, 15 s limit), so an out-of-memory crash or a hang is measured instead
 // of taking the fuzz down with it. The fuzz records these as "crash" and never calls them.
 //   npm run test:stress -- huge [--timeout 15000] [--self-test]
-// Pass: each one either works or throws a named error ("fizlet: …", "Grid: …") — never a crash, a
+// Pass: each one either works or throws a named error ("fzlt: …", "Grid: …") — never a crash, a
 // hang or a raw JS error. --self-test: a fixture that allocates an object per slot must read as a crash.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -34,7 +34,7 @@ const HANGS = {
 };
 const FIXTURE = { "fixture(cap)": (m, v) => Array.from({ length: v }, () => ({ v: 0 })) };
 const VALUES = [1e9, 2 ** 53];
-const CLEAR = /^(RangeError|TypeError|Error): (fizlet|Grid|effects|timeline|camera|steer|rules|Board|perf|pool|events)\b/;
+const CLEAR = /^(RangeError|TypeError|Error): (fzlt|Grid|effects|timeline|camera|steer|rules|Board|perf|pool|events)\b/;
 
 async function child(name, v) {
   const m = {

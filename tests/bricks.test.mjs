@@ -383,7 +383,7 @@ test("input: intents resolve once; id() gives a step a number, and a typo throws
   const c = controls(e, { target, keys: { ...keys, fire: ["Space"], left: ["KeyA"], right: ["KeyD"] } });
   const FIRE = c.id("fire"), LEFT = c.id("left"), RIGHT = c.id("right");
   assert.deepEqual([c.id("i0"), c.id("i63"), FIRE, RIGHT], [0, 63, 64, 66]);
-  assert.throws(() => c.id("fier"), /fizlet\/input: no fier/);
+  assert.throws(() => c.id("fier"), /fzlt\/input: no fier/);
   const seen = [];
   e.add({ step: () => void seen.push([c.hit(FIRE), c.hit("fire"), c.down(FIRE), c.down("fire"), c.axis(LEFT, RIGHT), c.axis("left", "right")]) });
   c.press("fire");
@@ -671,7 +671,7 @@ test("fx: emitting kinds under gravity allocates nothing", async (t) => {
 });
 
 test("fx: drawing a word spray allocates nothing (the font string is not rebuilt per particle)", async (t) => {
-  // fizlet#209: a word kind's draw built a new font string for every particle on every frame
+  // #209: a word kind's draw built a new font string for every particle on every frame
   // (1,409 B/frame on the 2015 headphones arcade). A canvas stand-in that keeps what it is given.
   if (typeof gc !== "function") return t.skip("needs node --expose-gc");
   let sink = null, leak = false;
@@ -729,7 +729,7 @@ test("fx: a word draws at 0, 0 about its own origin (Chromium boxes fractional f
 
 test("K5: no plain-sqrt distance in a brick; the exact hypot (@fzlt/core/math, re-exported by steer) is the one place", async () => {
   // Math.sqrt(x * x + y * y) differs from Math.hypot in the last bit for ~40% of inputs, and a
-  // replay that keeps every bit needs the same distance everywhere (the Fizlet factory's lesson K5).
+  // replay that keeps every bit needs the same distance everywhere (the fzlt factory's lesson K5).
   const { readdirSync, readFileSync } = await import("node:fs");
   const dirs = ["src", "src/kernel"], plain = /Math\.sqrt\(\s*([\w.[\]!]+)\s*\*\s*\1\s*\+\s*([\w.[\]!]+)\s*\*\s*\2\s*\)/;
   const found = [];

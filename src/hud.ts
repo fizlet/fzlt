@@ -64,7 +64,7 @@ export function hud(engine: Engine, root: ParentNode = document) {
   let last = new Float64Array(8);
   const el = (t: Target) => {
     const x = typeof t === "string" ? root.querySelector<HTMLElement>(t) : t;
-    if (!x) throw Error("fizlet/hud: no " + t);
+    if (!x) throw Error("fzlt/hud: no " + t);
     return x;
   };
   /** The element's only text node, or a new one (added through the ledger, removed on destroy). */
